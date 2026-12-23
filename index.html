@@ -138,6 +138,9 @@ header{border-bottom:1px solid var(--line);margin-bottom:16px}
 #aRut::backdrop{background:#020b12b3}
 .dhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}.dhead h3{margin:0}
 #novedades p{margin:10px 0 0}#novedades .leida{color:var(--mute)}#novedades .nueva{border-left:3px solid #3b82f6;padding-left:10px}
+.linkbtn{border:0;background:none;padding:4px 0;color:var(--mute);text-decoration:underline;font-size:14px}
+@media(hover:hover){button.linkbtn:not(:disabled):hover{box-shadow:none;transform:none;color:var(--ink)}}
+#reset{width:min(92vw,380px);padding:24px;border:1px solid var(--line);border-top:3px solid #3b82f6;border-radius:18px;background:var(--card);color:var(--ink)}#reset::backdrop{background:#020b12b3}#reset h3{margin:0}
 </style>
 </head>
 <body>
@@ -161,6 +164,7 @@ header{border-bottom:1px solid var(--line);margin-bottom:16px}
   <div class="pass"><input type="password" id="pw" placeholder="Mínimo 8 caracteres"><button type="button" id="see">Ver</button></div>
   <button class="primary wide" id="go">Iniciar sesión</button>
   <p class="err" id="err" role="alert"></p>
+  <button type="button" id="forgot" class="linkbtn">¿Olvidaste tu contraseña?</button>
   
   
  </form>
@@ -213,6 +217,7 @@ header{border-bottom:1px solid var(--line);margin-bottom:16px}
 </section>
 </main>
 <dialog id="aRut" aria-labelledby="aRutT"><div class="dhead"><h3 id="aRutT"></h3><button type="button" id="aRutX">Cerrar</button></div><div id="adminEd"></div></dialog>
+<dialog id="reset" aria-labelledby="resetT"><form id="resetF" class="ed"><h3 id="resetT">Crea tu nueva contraseña</h3><input type="password" id="np" class="f" placeholder="Nueva contraseña (mínimo 8)" aria-label="Nueva contraseña" autocomplete="new-password"><input type="password" id="np2" class="f" placeholder="Repite la contraseña" aria-label="Repite la contraseña" autocomplete="new-password"><p class="err" id="npMsg" role="alert"></p><button class="primary">Guardar contraseña</button></form></dialog>
 <dialog id="anim" style="border:0;border-radius:20px;padding:24px;width:min(92vw,380px);background:var(--card);color:var(--ink)"><form method="dialog"><h3 id="aT"></h3><div id="aS"></div><p id="aP"></p><button class="primary wide">Cerrar</button></form></dialog>
 <dialog id="hello" style="border:0;border-radius:20px;padding:32px 24px;text-align:center;max-width:min(90vw,380px);background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0008"><form method="dialog"><div style="font-size:56px">💪</div><h2 id="helloText"></h2><p>¿Todo listo para entrenar? Tu rutina de hoy te espera.</p><p><i id="frase2"></i></p><button class="primary wide">Empezar</button></form></dialog>
 <dialog id="guide" style="border:0;border-radius:20px;padding:24px;max-width:min(92vw,460px);background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0008"><form method="dialog"><h2>¿Cómo funciona?</h2><ul id="guideList"></ul><button class="primary wide">Entendido</button></form></dialog>
@@ -220,6 +225,7 @@ header{border-bottom:1px solid var(--line);margin-bottom:16px}
 <script>
 const SUPABASE_URL='https://xhlzlbocyimumglxvinb.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_w5QEMX4osVqPSrfKBmnDow_X2OwVbco';
+const enlace=location.hash,recuperando=/type=recovery/.test(enlace);
 const sb=/^https?:/.test(SUPABASE_URL)?supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
 const $=id=>document.getElementById(id);
 const guias={admin:['Resumen: cifras y pendientes.','Usuarios: busca, filtra y edita rol, coach y plan.','Equipo: asigna clientes a cada coach.','Actividad: consultas, sesiones y videos.','Herramientas: avisos y descarga de datos.'],login:['Si es tu primera vez, toca “Registrarse”.','Escribe tu nombre. El administrador asigna los roles y tu entrenador.','Después entra con tu correo en “Iniciar sesión”.'],
@@ -228,7 +234,7 @@ coach:['Resumen: avisos, cifras principales y agenda del día.','Clientes: toca 
 $('helpBtn').onclick=()=>{const v=['login','coach','client','admin'].find(s=>!$(s).hidden);$('guideList').replaceChildren(...guias[v].map(t=>{const li=document.createElement('li');li.textContent=t;return li}));$('guide').showModal()};
 let up=false;
 function show(v){['login','coach','client','admin'].forEach(s=>$(s).hidden=s!==v);$('out').hidden=$('nBell').hidden=v==='login';scrollTo(0,0)}
-function tab(r){up=r;$('nameBox').hidden=!r;$('tIn').setAttribute('aria-selected',!r);$('tUp').setAttribute('aria-selected',r);$('go').textContent=r?'Crear cuenta':'Iniciar sesión';$('err').textContent=''}
+function tab(r){up=r;$('nameBox').hidden=!r;$('tIn').setAttribute('aria-selected',!r);$('tUp').setAttribute('aria-selected',r);$('go').textContent=r?'Crear cuenta':'Iniciar sesión';$('forgot').hidden=r;$('err').textContent=''}
 $('tIn').onclick=()=>tab(false);$('tUp').onclick=()=>tab(true);
 $('see').onclick=()=>{const h=$('pw').type==='password';$('pw').type=h?'text':'password';$('see').textContent=h?'Ocultar':'Ver'};
 let me=null,savedToday=false;
@@ -241,7 +247,7 @@ const roles={user:'client',coach:'coach',admin:'admin'};
 $('f').onsubmit=async e=>{e.preventDefault();
  const email=$('mail').value.trim().toLowerCase(),password=$('pw').value,name=$('name').value.trim();
  const m=!sb?'Falta configurar SUPABASE_URL y SUPABASE_ANON_KEY.':up&&!name?'Escribe tu nombre.':!/^\S+@\S+\.\S+$/.test(email)?'Escribe un correo válido.':password.length<8?'La contraseña necesita al menos 8 caracteres.':'';
- $('err').textContent=m;if(m)return;
+ $('err').style.color='';$('err').textContent=m;if(m)return;
  $('go').disabled=true;
  const {data,error}=up?await sb.auth.signUp({email,password,options:{data:{full_name:name},emailRedirectTo:location.href.split('#')[0]}}):await sb.auth.signInWithPassword({email,password});
  $('go').disabled=false;
@@ -554,7 +560,21 @@ const frases=['Los tres pilares de un cuerpo saludable: dormir bien, alimentarte
 let fi=Math.floor(Date.now()/864e5)%frases.length;
 function consejo(){$('frase').textContent=$('frase2').textContent=frases[fi]}
 $('otra').onclick=()=>{fi=(fi+1)%frases.length;consejo()};consejo();const dl=el('datalist');dl.id='exList';names.forEach(n=>dl.append(new Option(n)));document.body.append(dl);lib();
-sb?.auth.getSession().then(({data})=>{if(data.session)enter(data.session.user.id)});
+// recuperar contraseña
+$('forgot').onclick=async()=>{const say=(t,ok)=>{$('err').textContent=t;$('err').style.color=ok?'var(--ink)':''},email=$('mail').value.trim().toLowerCase();
+ if(!/^\S+@\S+\.\S+$/.test(email))return say('Escribe tu correo arriba y vuelve a tocar el enlace.');
+ $('forgot').disabled=true;say('Enviando…');
+ const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.href.split('#')[0]});
+ $('forgot').disabled=false;
+ say(error?'No se pudo enviar el correo. Espera unos minutos o avisa a tu entrenador.':'Si el correo está registrado, te llegará un enlace. Revisa también la carpeta de spam.',!error)};
+$('resetF').onsubmit=async e=>{e.preventDefault();const p=$('np').value,say=t=>$('npMsg').textContent=t;
+ if(p.length<8)return say('Usa al menos 8 caracteres.');if(p!==$('np2').value)return say('Las contraseñas no coinciden.');
+ const {data,error}=await sb.auth.updateUser({password:p});
+ if(error)return say('No se pudo cambiar. Usa una distinta a la anterior o pide un enlace nuevo.');
+ $('reset').close();history.replaceState(null,'',location.pathname);alert('Contraseña actualizada.');enter(data.user.id)};
+$('reset').addEventListener('cancel',async e=>{e.preventDefault();await sb.auth.signOut();location.replace(location.pathname)});
+if(/error_(code|description)=/.test(enlace))$('err').textContent='El enlace venció o ya se usó. Pide uno nuevo.';
+sb?.auth.getSession().then(({data})=>{if(!data.session){if(recuperando)$('err').textContent='El enlace venció o ya se usó. Pide uno nuevo.';return}if(recuperando)$('reset').showModal();else enter(data.session.user.id)});
 </script>
 </body>
 </html>
