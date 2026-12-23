@@ -68,6 +68,9 @@ body{background:linear-gradient(180deg,#2563eb26,transparent 420px) no-repeat va
 [data-theme=cyber] :is(.hero,#client .top>div,#hiC,.stats button){background:linear-gradient(140deg,#13294a,#0b1730);border:1px solid #22d3ee;box-shadow:0 0 18px #22d3ee40}[data-theme=cyber] .primary{background:linear-gradient(90deg,#22d3ee,#818cf8)}[data-theme=cyber] header b{color:#22d3ee}[data-theme=cyber] .panel{border-color:#1f5f80}
 [data-theme=coquette] :is(.hero,#client .top>div,#hiC,.stats button){background:linear-gradient(140deg,#be185d,#db2777);color:#fff}[data-theme=coquette] #client .top small{color:#ffe4ef}[data-theme=coquette] .primary{background:#be185d;color:#fff}[data-theme=coquette] header b{color:#be185d}[data-theme=coquette] header b::before{content:"🎀 "}[data-theme=coquette] .panel{border-top-color:#ec4899}[data-theme=coquette] :is(.tabs [aria-selected=true],nav [aria-pressed=true],.side [aria-pressed=true]){border-color:#db2777}[data-theme=coquette] .hero path{stroke:#ffd1e3;filter:none}
 [hidden]{display:none!important}
+.ahead{display:flex;gap:14px;align-items:center;margin-bottom:14px}.ahead img{width:56px;height:56px;border-radius:14px}
+.atabs{flex-wrap:wrap;gap:4px 18px}.atabs button{white-space:nowrap}
+.tag{display:inline-block;font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:99px;padding:0 8px}.tag.coach{border-color:#3b82f6;background:#3b82f626}.tag.admin{border-color:var(--go);background:#10b98126}.tag.bad{color:var(--bad);border-color:var(--bad)}.tag.warn{border-color:#f59e0b;background:#f59e0b26}
 .f,.ed input,.ed select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;min-width:0}
 .ed{display:flex;flex-direction:column;gap:8px;padding:12px 0}.ex{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 44px;gap:6px}.ex [name=name]{grid-column:1/-1}
 fieldset{border:0;padding:0;margin:0}legend{font-weight:500;margin:14px 0 4px;padding:0}
@@ -139,8 +142,19 @@ nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);b
  <nav aria-label="Secciones"><button data-v="vHoy" aria-pressed="true">Hoy</button><button data-v="vHist" aria-pressed="false">Historial</button><button data-v="vVid" aria-pressed="false">Videos</button></nav>
 </section>
 
-<section id="admin" hidden><h2>Administración</h2><input type="text" id="qa" class="f" placeholder="Buscar usuario" aria-label="Buscar usuario" style="margin-top:16px;width:100%"><p id="aMsg" role="status"></p><div id="users"></div>
-<div class="panel card" id="aRut" hidden><h3 id="aRutT"></h3><div id="adminEd"></div></div></section>
+<section id="admin" hidden>
+<div class="ahead"><img src="icon.svg" alt=""><div><h2>Administración</h2><small>Newen ka Kimün · Panel de gestión</small></div></div>
+<div class="tabs atabs" role="tablist" id="aTabs"><button type="button" role="tab" data-a="aRes" aria-selected="true">Resumen</button><button type="button" role="tab" data-a="aUsr" aria-selected="false">Usuarios</button><button type="button" role="tab" data-a="aEq" aria-selected="false">Equipo</button><button type="button" role="tab" data-a="aAct" aria-selected="false">Actividad</button><button type="button" role="tab" data-a="aTool" aria-selected="false">Herramientas</button></div>
+<p id="aMsg" role="status"></p>
+<div id="aRes"><div class="stats" id="aStats"></div><div class="panel card"><h3>Pendientes</h3><div id="aPend"></div></div></div>
+<div id="aUsr" hidden><div class="find"><input type="text" id="qa" class="f" placeholder="Buscar por nombre o correo" aria-label="Buscar usuario"><select id="fRole" class="f" aria-label="Filtrar por rol"><option value="">Todos los roles</option><option value="user">Clientes</option><option value="coach">Coaches</option><option value="admin">Administradores</option></select><select id="fState" class="f" aria-label="Filtrar por estado"><option value="">Todos los estados</option><option value="nocoach">Sin coach</option><option value="soon">Por vencer (7 días)</option><option value="expired">Vencidos</option><option value="free">Acceso libre</option></select></div><p><small id="aCount"></small></p><div id="users"></div>
+<div class="panel card" id="aRut" hidden><h3 id="aRutT"></h3><div id="adminEd"></div></div></div>
+<div id="aEq" hidden></div>
+<div id="aAct" hidden><div class="panel card"><h3>Consultas pendientes</h3><div id="aHelp"></div></div><div class="panel card"><h3>Sesiones recientes</h3><div id="aLogs"></div></div></div>
+<div id="aTool" hidden><form class="panel card ed" id="aviso"><h3>Aviso a clientes</h3><select id="avTo" aria-label="Destinatarios"></select><textarea id="avText" class="f" rows="3" maxlength="1000" aria-label="Texto del aviso" placeholder="Ej: El lunes no habrá clases presenciales"></textarea><button class="primary">Enviar aviso</button></form>
+<div class="panel card ed"><h3>Exportar datos</h3><small>Archivos CSV que abren en Excel. Contienen datos personales: compártelos con cuidado.</small><button type="button" id="csvU">Descargar usuarios</button><button type="button" id="csvL">Descargar sesiones recientes</button></div>
+<div class="panel card ed"><h3>Datos</h3><button type="button" id="aReload">Actualizar información</button></div></div>
+</section>
 </main>
 <dialog id="anim" style="border:0;border-radius:20px;padding:24px;width:min(92vw,380px);background:var(--card);color:var(--ink)"><form method="dialog"><h3 id="aT"></h3><div id="aS"></div><p id="aP"></p><button class="primary wide">Cerrar</button></form></dialog>
 <dialog id="hello" style="border:0;border-radius:20px;padding:32px 24px;text-align:center;max-width:min(90vw,380px);background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0008"><form method="dialog"><div style="font-size:56px">💪</div><h2 id="helloText"></h2><p>¿Todo listo para entrenar? Tu rutina de hoy te espera.</p><p><i id="frase2"></i></p><button class="primary wide">Empezar</button></form></dialog>
@@ -151,7 +165,7 @@ const SUPABASE_URL='https://xhlzlbocyimumglxvinb.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_w5QEMX4osVqPSrfKBmnDow_X2OwVbco';
 const sb=/^https?:/.test(SUPABASE_URL)?supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
 const $=id=>document.getElementById(id);
-const guias={admin:['Cambia rol, coach y plan de cada usuario y toca “Guardar”.','“Rutinas” abre las rutinas de ese usuario.'],login:['Si es tu primera vez, toca “Registrarse”.','Escribe tu nombre. El administrador asigna los roles y tu entrenador.','Después entra con tu correo en “Iniciar sesión”.'],
+const guias={admin:['Resumen: cifras y pendientes.','Usuarios: busca, filtra y edita rol, coach y plan.','Equipo: asigna clientes a cada coach.','Actividad: consultas, sesiones y videos.','Herramientas: avisos y descarga de datos.'],login:['Si es tu primera vez, toca “Registrarse”.','Escribe tu nombre. El administrador asigna los roles y tu entrenador.','Después entra con tu correo en “Iniciar sesión”.'],
 client:['Hoy: anota kilos y repeticiones y marca cada serie hecha.','Tipo de serie: aproximación es para calentar y no suma volumen. Al fallo es hasta no poder más. Descendente es bajar el peso y seguir.','Superserie: haces dos ejercicios seguidos sin descanso entre ellos.','Para guardar la sesión, adjunta un video de tu técnica.','Puedes pedir ayuda a tu entrenador y activar recordatorios.','Abajo están tu historial y los videos de ejercicios.'],
 coach:['Resumen: avisos, cifras principales y agenda del día.','Clientes: toca un nombre para ver sus sesiones y mensajes.','Rutinas: elige un cliente y agrega, edita o elimina ejercicios.','Videos: revisa la técnica que envían tus clientes.','Ejercicios: consulta la biblioteca.']};
 $('helpBtn').onclick=()=>{const v=['login','coach','client','admin'].find(s=>!$(s).hidden);$('guideList').replaceChildren(...guias[v].map(t=>{const li=document.createElement('li');li.textContent=t;return li}));$('guide').showModal()};
@@ -302,25 +316,74 @@ function card(p){const d=el('details',null,'card'),add=(t,x)=>{const e=el(t,x);d
  f.onsubmit=async e=>{e.preventDefault();const body=inp.value.trim();if(!body)return;await q(sb.from('messages').insert({user_id:p.id,body}));abierto=p.id;loadCoach()};
  d.open=abierto===p.id;return d}
 // admin
-let all=[];
-async function loadAdmin(){all=await q(sb.from('profiles').select('*').order('email'));drawUsers()}
-function drawUsers(){const t=limpio($('qa').value),coaches=all.filter(u=>u.role==='coach');
- $('users').replaceChildren(...all.filter(u=>limpio((u.full_name||'')+' '+u.email).includes(t)).map(u=>{
-  const d=el('details',null,'panel card ed');d.append(el('summary',`${u.full_name||'(sin nombre)'} · ${u.email} · ${u.role}`));
+let all=[],aLog=[],aMes=[];
+const quien=id=>{const u=all.find(x=>x.id===id);return u?u.full_name||u.email:'(usuario)'};
+const rolNombre={user:'Cliente',coach:'Coach',admin:'Admin'};
+const dias=u=>Math.ceil((new Date(u.plan_until)-Date.now())/864e5);
+const porVencer=u=>u.role==='user'&&!u.is_free&&!vencido(u)&&dias(u)<=7;
+const estados={nocoach:u=>u.role==='user'&&!u.coach_id,soon:porVencer,expired:u=>u.role==='user'&&vencido(u),free:u=>u.is_free};
+const consultas=()=>aMes.filter(m=>m.sender_id===m.user_id&&!m.read_at);
+const boton=(t,fn,cls)=>{const b=el('button',t,cls);b.type='button';b.onclick=async()=>{b.disabled=true;try{await fn()}finally{b.disabled=false}};return b};
+const opciones=l=>{const s=el('select',null,'f');l.forEach(([v,t])=>s.append(new Option(t,v)));return s};
+const listaCoaches=()=>[['','(ninguno)'],...all.filter(u=>u.role==='coach').map(c=>[c.id,c.full_name||c.email])];
+function aTab(id){document.querySelectorAll('#aTabs button').forEach(b=>{const on=b.dataset.a===id;b.setAttribute('aria-selected',on);$(b.dataset.a).hidden=!on});$('aMsg').textContent=''}
+$('aTabs').onclick=e=>{const b=e.target.closest('button');if(b)aTab(b.dataset.a)};
+function verUsuarios(role,state){$('qa').value='';$('fRole').value=role;$('fState').value=state;drawUsers();aTab('aUsr')}
+async function loadAdmin(){
+ [all,aLog,aMes]=await Promise.all([q(sb.from('profiles').select('*').order('email')),q(sb.from('workout_logs').select('*').order('created_at',{ascending:false}).limit(500)),q(sb.from('messages').select('*').order('created_at',{ascending:false}).limit(500))]);
+ drawStats();drawUsers();drawTeam();drawActivity();
+ const prev=$('avTo').value;$('avTo').replaceChildren(new Option('Todos los clientes',''),...all.filter(u=>u.role==='coach').map(c=>new Option('Clientes de '+(c.full_name||c.email),c.id)));$('avTo').value=prev;if($('avTo').selectedIndex<0)$('avTo').selectedIndex=0}
+function drawStats(){const n=f=>all.filter(f).length,cli=u=>u.role==='user';
+ $('aStats').replaceChildren(...[['Clientes',n(cli),'user',''],['Coaches',n(u=>u.role==='coach'),'coach',''],['Sin coach',n(estados.nocoach),'','nocoach'],['Vencidos',n(estados.expired),'','expired']].map(([t,v,r,st])=>{const b=boton(t,()=>verUsuarios(r,st));b.append(el('span',v,'num'));return b}));
+ const items=[[n(estados.nocoach),'clientes sin coach asignado',()=>aTab('aEq')],[n(porVencer),'planes vencen en 7 días o menos',()=>verUsuarios('','soon')],[n(estados.expired),'planes vencidos',()=>verUsuarios('','expired')],[consultas().length,'consultas sin resolver',()=>aTab('aAct')]].filter(x=>x[0]);
+ $('aPend').replaceChildren(...items.map(([c,t,fn])=>{const d=el('div',null,'row');d.append(el('span',c,'num'),el('span',t),boton('Revisar',fn));return d}));
+ if(!items.length)$('aPend').textContent='Todo al día.'}
+async function renovar(u){await q(sb.rpc('set_plan',{client:u.id,until:new Date(Math.max(+new Date(u.plan_until||0),Date.now())+30*864e5).toISOString(),free:u.is_free}));await loadAdmin();$('aMsg').textContent='Plan renovado 30 días para '+(u.full_name||u.email)+'.'}
+function drawUsers(){const t=limpio($('qa').value),r=$('fRole').value,f=estados[$('fState').value];
+ const list=all.filter(u=>limpio((u.full_name||'')+' '+u.email).includes(t)&&(!r||u.role===r)&&(!f||f(u)));
+ $('aCount').textContent=`${list.length} de ${all.length} usuarios`;
+ $('users').replaceChildren(...list.map(u=>{
+  const d=el('details',null,'panel card ed'),sum=el('summary'),tag=(x,c)=>sum.append(' ',el('span',x,'tag '+(c||'')));
+  sum.append(el('b',u.full_name||'(sin nombre)'));tag(rolNombre[u.role],u.role);
+  if(u.role==='user'){if(estados.expired(u))tag('Vencido','bad');else if(porVencer(u))tag('Por vencer','warn');if(!u.coach_id)tag('Sin coach','warn')}
+  sum.append(el('br'),el('small',u.email));d.append(sum);
   const field=(label,i,v)=>{const l=el('label',label);if(i.type==='checkbox')i.checked=v;else i.value=v??'';l.append(' ',i);d.append(l);return i};
-  const inp=type=>{const i=el('input');i.type=type;return i},select=o=>{const s=el('select');o.forEach(([v,x])=>s.append(new Option(x,v)));return s};
+  const inp=type=>{const i=el('input');i.type=type;return i};
   const name=field('Nombre',inp('text'),u.full_name),mail=field('Correo del perfil (no cambia el de acceso)',inp('email'),u.email),
-   role=field('Rol',select(['user','coach','admin'].map(r=>[r,r])),u.role),
-   coach=field('Coach',select([['','(ninguno)'],...coaches.filter(c=>c.id!==u.id).map(c=>[c.id,c.full_name||c.email])]),u.coach_id),
+   role=field('Rol',opciones(['user','coach','admin'].map(x=>[x,rolNombre[x]])),u.role),
+   coach=field('Coach',opciones(listaCoaches().filter(c=>c[0]!==u.id)),u.coach_id||''),
    until=field('Plan hasta',inp('date'),u.plan_until?.slice(0,10)),free=field('Acceso libre',inp('checkbox'),u.is_free);
-  const save=el('button','Guardar','primary'),rut=el('button','Rutinas');
-  save.onclick=async()=>{const v={full_name:name.value.trim(),email:mail.value.trim(),role:role.value,coach_id:coach.value||null,is_free:free.checked};
-   if(until.value!==(u.plan_until?.slice(0,10)??''))v.plan_until=until.value?until.value+'T23:59:59Z':null;
-   if(u.id===me.id&&v.role!=='admin'&&!confirm('Vas a quitarte el rol admin. ¿Seguir?'))return;
-   await q(sb.from('profiles').update(v).eq('id',u.id));await loadAdmin();$('aMsg').textContent='Guardado.'};
-  rut.onclick=()=>{$('aRut').hidden=false;$('aRutT').textContent='Rutinas de '+(u.full_name||u.email);editor($('adminEd'),u.id);$('aRut').scrollIntoView()};
-  d.append(save,rut);return d}))}
-$('qa').oninput=drawUsers;
+  const acts=el('div',null,'acts');
+  acts.append(boton('Guardar',async()=>{const v={full_name:name.value.trim(),email:mail.value.trim(),role:role.value,coach_id:coach.value||null,is_free:free.checked};
+    if(until.value!==(u.plan_until?.slice(0,10)??''))v.plan_until=until.value?until.value+'T23:59:59Z':null;
+    if(u.id===me.id&&v.role!=='admin'&&!confirm('Vas a quitarte el rol admin. ¿Seguir?'))return;
+    if(u.role!=='admin'&&v.role==='admin'&&!confirm('Un administrador puede ver y cambiar los datos de todos. ¿Seguir?'))return;
+    await q(sb.from('profiles').update(v).eq('id',u.id));await loadAdmin();$('aMsg').textContent='Guardado.'},'primary'),
+   boton('Renovar 30 días',()=>renovar(u)),
+   boton('Rutinas',async()=>{$('aRut').hidden=false;$('aRutT').textContent='Rutinas de '+(u.full_name||u.email);await editor($('adminEd'),u.id);$('aRut').scrollIntoView()}));
+  d.append(acts);return d}))}
+$('qa').oninput=$('fRole').onchange=$('fState').onchange=drawUsers;
+function drawTeam(){const cli=all.filter(u=>u.role==='user');
+ const caja=(titulo,list,vacio)=>{const d=el('div',null,'panel card');d.append(el('h3',titulo));list.forEach(u=>{const r=el('div',null,'row'),s=opciones(listaCoaches());s.value=u.coach_id||'';s.setAttribute('aria-label','Coach de '+quien(u.id));
+   s.onchange=async()=>{await q(sb.from('profiles').update({coach_id:s.value||null}).eq('id',u.id));await loadAdmin();$('aMsg').textContent='Asignación guardada.'};
+   r.append(el('span'),el('span',u.full_name||u.email),s);d.append(r)});if(!list.length)d.append(el('p',vacio));return d};
+ const coaches=all.filter(u=>u.role==='coach');
+ $('aEq').replaceChildren(caja('Sin coach',cli.filter(u=>!coaches.some(c=>c.id===u.coach_id)),'Todos los clientes tienen coach.'),...coaches.map(c=>{const l=cli.filter(u=>u.coach_id===c.id);return caja(`${c.full_name||c.email} · ${l.length} cliente${l.length===1?'':'s'}`,l,'Sin clientes asignados.')}))}
+function drawActivity(){
+ $('aHelp').replaceChildren(...consultas().map(m=>{const d=el('div');d.append(el('p',`${quien(m.user_id)}, ${fecha(m.created_at)}: ${m.body}`),boton('Marcar como resuelto',async()=>{await q(sb.from('messages').update({read_at:new Date().toISOString()}).eq('id',m.id));await loadAdmin()}));return d}));
+ if(!$('aHelp').children.length)$('aHelp').textContent='No hay consultas pendientes.';
+ $('aLogs').replaceChildren(...aLog.slice(0,30).map(l=>{const d=el('div');d.append(el('p',`${quien(l.user_id)}, ${fecha(l.created_at)}: ${l.summary}`));
+  if(l.video_url){const b=boton('Ver video',async()=>{const {signedUrl}=await q(sb.storage.from('videos').createSignedUrl(l.video_url,3600)),v=el('video');v.src=signedUrl;v.controls=v.playsInline=true;v.style.cssText='width:100%;max-height:360px';b.replaceWith(v)});d.append(b)}return d}));
+ if(!aLog.length)$('aLogs').textContent='Sin sesiones todavía.'}
+$('aviso').onsubmit=async e=>{e.preventDefault();const body=$('avText').value.trim(),to=$('avTo').value,list=all.filter(u=>u.role==='user'&&(!to||u.coach_id===to));
+ if(!body){$('aMsg').textContent='Escribe el aviso.';return}if(!list.length){$('aMsg').textContent='No hay clientes en ese grupo.';return}
+ if(!confirm(`¿Enviar el aviso a ${list.length} cliente(s)?`))return;
+ await q(sb.from('messages').insert(list.map(u=>({user_id:u.id,body}))));$('avText').value='';await loadAdmin();$('aMsg').textContent=`Aviso enviado a ${list.length} cliente(s).`};
+function csv(nombreArchivo,filas){const celda=v=>{let t=String(v??'');if(/^[=+\-@\t\r]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"'};
+ const a=el('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+filas.map(f=>f.map(celda).join(';')).join('\r\n')],{type:'text/csv'}));a.download=nombreArchivo;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+$('csvU').onclick=()=>csv('usuarios_newen.csv',[['Nombre','Correo','Rol','Coach','Plan hasta','Acceso libre'],...all.map(u=>[u.full_name,u.email,rolNombre[u.role],u.coach_id?quien(u.coach_id):'',u.plan_until?fecha(u.plan_until):'',u.is_free?'Sí':'No'])]);
+$('csvL').onclick=()=>csv('sesiones_newen.csv',[['Fecha','Usuario','Resumen'],...aLog.map(l=>[fecha(l.created_at),quien(l.user_id),l.summary])]);
+$('aReload').onclick=async()=>{await loadAdmin();$('aMsg').textContent='Información actualizada.'};
 let timer,turn=0;
 function remind(){if($('client').hidden)return;const t=turn++%2&&!savedToday?'¿Ya hiciste tu rutina?':'Recuerda tomar agua.';$('note').textContent=t;
  try{if(window.Notification&&Notification.permission==='granted')new Notification('Newen ka Kimün',{body:t})}catch(e){}}
