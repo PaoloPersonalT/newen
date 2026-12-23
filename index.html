@@ -68,7 +68,7 @@ body{background:linear-gradient(180deg,#2563eb26,transparent 420px) no-repeat va
 [data-theme=cyber] :is(.hero,#client .top>div,#hiC,.stats button){background:linear-gradient(140deg,#13294a,#0b1730);border:1px solid #22d3ee;box-shadow:0 0 18px #22d3ee40}[data-theme=cyber] .primary{background:linear-gradient(90deg,#22d3ee,#818cf8)}[data-theme=cyber] header b{color:#22d3ee}[data-theme=cyber] .panel{border-color:#1f5f80}
 [data-theme=coquette] :is(.hero,#client .top>div,#hiC,.stats button){background:linear-gradient(140deg,#be185d,#db2777);color:#fff}[data-theme=coquette] #client .top small{color:#ffe4ef}[data-theme=coquette] .primary{background:#be185d;color:#fff}[data-theme=coquette] header b{color:#be185d}[data-theme=coquette] header b::before{content:"🎀 "}[data-theme=coquette] .panel{border-top-color:#ec4899}[data-theme=coquette] :is(.tabs [aria-selected=true],nav [aria-pressed=true],.side [aria-pressed=true]){border-color:#db2777}[data-theme=coquette] .hero path{stroke:#ffd1e3;filter:none}
 [hidden]{display:none!important}
-.ahead{display:flex;gap:14px;align-items:center;margin-bottom:14px}.ahead img{width:56px;height:56px;border-radius:14px}
+.ahead{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin:6px 0 10px}.ahead h2{font-size:28px}.ahead small{font-size:14px}
 .atabs{flex-wrap:wrap;gap:4px 18px}.atabs button{white-space:nowrap}
 .tag{display:inline-block;font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:99px;padding:0 8px}.tag.coach{border-color:#3b82f6;background:#3b82f626}.tag.admin{border-color:var(--go);background:#10b98126}.tag.bad{color:var(--bad);border-color:var(--bad)}.tag.warn{border-color:#f59e0b;background:#f59e0b26}
 .f,.ed input,.ed select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;min-width:0}
@@ -132,6 +132,8 @@ button:not(:disabled):active{transform:scale(.97)}
 @keyframes sube{from{opacity:0;transform:translateY(14px)}}
 @media(max-width:700px){.hero{min-height:0;padding:24px 20px;gap:16px}.hero h1{font-size:34px}.hero p{font-size:14px}.form{padding:24px 20px}header{padding:12px 14px;gap:6px}header .brand{font-size:18px;gap:8px}header .brand img{width:32px;height:32px}header button{padding:6px 9px;font-size:13px}.hero h1{font-size:30px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.hero .monitor .head{display:none}.hero .monitor .trail{stroke-dasharray:none}}
+header{border-bottom:1px solid var(--line);margin-bottom:16px}
+@media(prefers-color-scheme:dark){:root:not([data-theme]) header .brand{color:#eef6ff}}
 </style>
 </head>
 <body>
@@ -193,7 +195,7 @@ button:not(:disabled):active{transform:scale(.97)}
 </section>
 
 <section id="admin" hidden>
-<div class="ahead"><img src="icon.svg" alt=""><div><h2>Administración</h2><small>Newen ka Kimün · Panel de gestión</small></div></div>
+<div class="ahead"><h2>Administración</h2><small>Panel de gestión</small></div>
 <div class="tabs atabs" role="tablist" id="aTabs"><button type="button" role="tab" data-a="aRes" aria-selected="true">Resumen</button><button type="button" role="tab" data-a="aUsr" aria-selected="false">Usuarios</button><button type="button" role="tab" data-a="aEq" aria-selected="false">Equipo</button><button type="button" role="tab" data-a="aAct" aria-selected="false">Actividad</button><button type="button" role="tab" data-a="aTool" aria-selected="false">Herramientas</button></div>
 <p id="aMsg" role="status"></p>
 <div id="aRes"><div class="stats" id="aStats"></div><div class="panel card"><h3>Pendientes</h3><div id="aPend"></div></div></div>
