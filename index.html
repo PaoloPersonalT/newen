@@ -141,7 +141,7 @@ header{border-bottom:1px solid var(--line);margin-bottom:16px}
 </style>
 </head>
 <body>
-<header style="flex-wrap:wrap"><b class="brand"><img src="icon.svg" alt="">Newen ka Kimün</b><div><button id="helpBtn" aria-label="Ayuda: cómo usar la app">?</button> <button id="theme">Cambiar tema</button> <button id="out" hidden>Cerrar sesión</button></div></header>
+<header style="flex-wrap:wrap"><b class="brand"><img src="icon.svg" alt="">Newen ka Kimün</b><div><button id="helpBtn" aria-label="Ayuda: cómo usar la app">?</button> <button id="theme">Cambiar tema</button> <button id="nBell" hidden aria-label="Activar notificaciones">🔔 Activar avisos</button> <button id="out" hidden>Cerrar sesión</button></div></header>
 <main>
 <section id="login" class="login">
  <div class="hero">
@@ -227,7 +227,7 @@ client:['Hoy: anota kilos y repeticiones y marca cada serie hecha.','Tipo de ser
 coach:['Resumen: avisos, cifras principales y agenda del día.','Clientes: toca un nombre para ver sus sesiones y mensajes.','Rutinas: elige un cliente y agrega, edita o elimina ejercicios.','Videos: revisa la técnica que envían tus clientes.','Ejercicios: consulta la biblioteca.']};
 $('helpBtn').onclick=()=>{const v=['login','coach','client','admin'].find(s=>!$(s).hidden);$('guideList').replaceChildren(...guias[v].map(t=>{const li=document.createElement('li');li.textContent=t;return li}));$('guide').showModal()};
 let up=false;
-function show(v){['login','coach','client','admin'].forEach(s=>$(s).hidden=s!==v);$('out').hidden=v==='login';scrollTo(0,0)}
+function show(v){['login','coach','client','admin'].forEach(s=>$(s).hidden=s!==v);$('out').hidden=$('nBell').hidden=v==='login';scrollTo(0,0)}
 function tab(r){up=r;$('nameBox').hidden=!r;$('tIn').setAttribute('aria-selected',!r);$('tUp').setAttribute('aria-selected',r);$('go').textContent=r?'Crear cuenta':'Iniciar sesión';$('err').textContent=''}
 $('tIn').onclick=()=>tab(false);$('tUp').onclick=()=>tab(true);
 $('see').onclick=()=>{const h=$('pw').type==='password';$('pw').type=h?'text':'password';$('see').textContent=h?'Ocultar':'Ver'};
@@ -252,11 +252,12 @@ $('f').onsubmit=async e=>{e.preventDefault();
 async function enter(uid,hola){
  me=await q(sb.from('profiles').select('*').eq('id',uid).single());
  if(me.role==='user'&&vencido(me)){await sb.auth.signOut();$('err').textContent='Tu plan venció. Paga la renovación a tu entrenador para volver a entrar.';return}
+ pintarBoton(false);if(pushOk()&&Notification.permission==='granted')suscribir().catch(()=>{});
  const n=me.full_name||me.email;greet('Hola, '+n);show(roles[me.role]);
  if(me.role==='admin')return loadAdmin();
  if(me.role==='coach')return loadCoach();
  if(hola){$('helloText').textContent='¡Hola, '+n+'!';$('hello').showModal()}
- await editor($('myEd'),me.id,renderRoutine);loadClient();loadNews();if(pushOk()&&Notification.permission==='granted')suscribir().catch(()=>pintarBoton(false))}
+ await editor($('myEd'),me.id,renderRoutine);loadClient();loadNews()}
 $('mail').oninput=()=>{const [u,d]=$('mail').value.split('@');$('dom').replaceChildren();if(u)['gmail.com','outlook.cl','outlook.com','hotmail.com','hotmail.cl','yahoo.com'].filter(x=>x.startsWith((d||'').toLowerCase())&&x!==d).forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent='@'+x;b.onclick=()=>{$('mail').value=u+'@'+x;$('dom').replaceChildren()};$('dom').append(b)})};
 function reco(t){t=t.toLowerCase();
  if(/pecho|mareo|mared|desmay|respirar|ahog|palpit/.test(t))return['Que detenga el entrenamiento ahora.','Si hay dolor de pecho, desmayo o falta de aire, que llame al 131 (SAMU) de inmediato.','No retomar sin evaluación médica.'];
@@ -445,7 +446,7 @@ $('csvL').onclick=()=>csv('sesiones_newen.csv',[['Fecha','Usuario','Resumen'],..
 $('aReload').onclick=async()=>{await loadAdmin();$('aMsg').textContent='Información actualizada.'};
 // notificaciones
 const pushOk=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
-function pintarBoton(on){$('nOn').textContent=on?'Notificaciones activadas ✓':'Activar notificaciones';$('nOn').disabled=on;$('nOn').className=on?'':'primary'}
+function pintarBoton(on){$('nOn').textContent=on?'Notificaciones activadas ✓':'Activar notificaciones';$('nOn').disabled=on;$('nOn').className=on?'':'primary';$('nBell').textContent=on?'🔔 Avisos activos':'🔔 Activar avisos';$('nBell').disabled=on}
 async function suscribir(){
  const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
  let sub=await reg.pushManager.getSubscription();
@@ -454,11 +455,13 @@ async function suscribir(){
   sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key})}
  const {keys}=sub.toJSON(),{error}=await sb.rpc('save_push_subscription',{p_endpoint:sub.endpoint,p_p256dh:keys.p256dh,p_auth:keys.auth});
  if(error)throw error;pintarBoton(true)}
-$('nOn').onclick=async()=>{const say=t=>$('nMsg').textContent=t;
+const activar=async say=>{
  if(!pushOk())return say('Para activarlas en iPhone, primero instala la app: compartir > Agregar a inicio, y ábrela desde el ícono.');
  try{if(await Notification.requestPermission()!=='granted')return say('No diste permiso. Puedes cambiarlo en los ajustes del navegador para este sitio.');
-  say('Activando…');await suscribir();say('Listo. Te avisaremos cuando tu entrenador haga cambios.')}
+  say('Activando…');await suscribir();say('Listo. Este dispositivo recibirá los avisos.')}
  catch(e){say('No se pudieron activar en este dispositivo. Intenta de nuevo.')}};
+$('nOn').onclick=()=>activar(t=>$('nMsg').textContent=t);
+$('nBell').onclick=()=>activar(t=>{if(t!=='Activando…')alert(t)});
 async function loadNews(){if(!me||me.role!=='user')return;
  const {data,error}=await sb.from('notifications').select('*').eq('user_id',me.id).order('created_at',{ascending:false}).limit(5);
  if(error||!data)return;const nuevas=data.filter(n=>!n.read_at).length;
