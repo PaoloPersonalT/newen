@@ -134,6 +134,9 @@ button:not(:disabled):active{transform:scale(.97)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.hero .monitor .head{display:none}.hero .monitor .trail{stroke-dasharray:none}}
 header{border-bottom:1px solid var(--line);margin-bottom:16px}
 @media(prefers-color-scheme:dark){:root:not([data-theme]) header .brand{color:#eef6ff}}
+#aRut{width:min(94vw,560px);max-height:88vh;padding:20px;border:1px solid var(--line);border-top:3px solid #3b82f6;border-radius:18px;background:var(--card);color:var(--ink);box-shadow:0 24px 60px #0009}
+#aRut::backdrop{background:#020b12b3}
+.dhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}.dhead h3{margin:0}
 </style>
 </head>
 <body>
@@ -199,8 +202,7 @@ header{border-bottom:1px solid var(--line);margin-bottom:16px}
 <div class="tabs atabs" role="tablist" id="aTabs"><button type="button" role="tab" data-a="aRes" aria-selected="true">Resumen</button><button type="button" role="tab" data-a="aUsr" aria-selected="false">Usuarios</button><button type="button" role="tab" data-a="aEq" aria-selected="false">Equipo</button><button type="button" role="tab" data-a="aAct" aria-selected="false">Actividad</button><button type="button" role="tab" data-a="aTool" aria-selected="false">Herramientas</button></div>
 <p id="aMsg" role="status"></p>
 <div id="aRes"><div class="stats" id="aStats"></div><div class="panel card"><h3>Pendientes</h3><div id="aPend"></div></div></div>
-<div id="aUsr" hidden><div class="find"><input type="text" id="qa" class="f" placeholder="Buscar por nombre o correo" aria-label="Buscar usuario"><select id="fRole" class="f" aria-label="Filtrar por rol"><option value="">Todos los roles</option><option value="user">Clientes</option><option value="coach">Coaches</option><option value="admin">Administradores</option></select><select id="fState" class="f" aria-label="Filtrar por estado"><option value="">Todos los estados</option><option value="nocoach">Sin coach</option><option value="soon">Por vencer (7 días)</option><option value="expired">Vencidos</option><option value="free">Acceso libre</option></select></div><p><small id="aCount"></small></p><div id="users"></div>
-<div class="panel card" id="aRut" hidden><h3 id="aRutT"></h3><div id="adminEd"></div></div></div>
+<div id="aUsr" hidden><div class="find"><input type="text" id="qa" class="f" placeholder="Buscar por nombre o correo" aria-label="Buscar usuario"><select id="fRole" class="f" aria-label="Filtrar por rol"><option value="">Todos los roles</option><option value="user">Clientes</option><option value="coach">Coaches</option><option value="admin">Administradores</option></select><select id="fState" class="f" aria-label="Filtrar por estado"><option value="">Todos los estados</option><option value="nocoach">Sin coach</option><option value="soon">Por vencer (7 días)</option><option value="expired">Vencidos</option><option value="free">Acceso libre</option></select></div><p><small id="aCount"></small></p><div id="users"></div></div>
 <div id="aEq" hidden></div>
 <div id="aAct" hidden><div class="panel card"><h3>Consultas pendientes</h3><div id="aHelp"></div></div><div class="panel card"><h3>Sesiones recientes</h3><div id="aLogs"></div></div></div>
 <div id="aTool" hidden><form class="panel card ed" id="aviso"><h3>Aviso a clientes</h3><select id="avTo" aria-label="Destinatarios"></select><textarea id="avText" class="f" rows="3" maxlength="1000" aria-label="Texto del aviso" placeholder="Ej: El lunes no habrá clases presenciales"></textarea><button class="primary">Enviar aviso</button></form>
@@ -208,6 +210,7 @@ header{border-bottom:1px solid var(--line);margin-bottom:16px}
 <div class="panel card ed"><h3>Datos</h3><button type="button" id="aReload">Actualizar información</button></div></div>
 </section>
 </main>
+<dialog id="aRut" aria-labelledby="aRutT"><div class="dhead"><h3 id="aRutT"></h3><button type="button" id="aRutX">Cerrar</button></div><div id="adminEd"></div></dialog>
 <dialog id="anim" style="border:0;border-radius:20px;padding:24px;width:min(92vw,380px);background:var(--card);color:var(--ink)"><form method="dialog"><h3 id="aT"></h3><div id="aS"></div><p id="aP"></p><button class="primary wide">Cerrar</button></form></dialog>
 <dialog id="hello" style="border:0;border-radius:20px;padding:32px 24px;text-align:center;max-width:min(90vw,380px);background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0008"><form method="dialog"><div style="font-size:56px">💪</div><h2 id="helloText"></h2><p>¿Todo listo para entrenar? Tu rutina de hoy te espera.</p><p><i id="frase2"></i></p><button class="primary wide">Empezar</button></form></dialog>
 <dialog id="guide" style="border:0;border-radius:20px;padding:24px;max-width:min(92vw,460px);background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0008"><form method="dialog"><h2>¿Cómo funciona?</h2><ul id="guideList"></ul><button class="primary wide">Entendido</button></form></dialog>
@@ -295,8 +298,8 @@ async function editor(box,uid,onPick=()=>{},pick){
   save.onclick=async()=>{const exercises=[...rows.children].map(d=>Object.fromEntries([...d.querySelectorAll('input')].map(i=>[i.name,i.name==='sets'?+i.value||3:i.value.trim()]))).filter(x=>x.name);
    if(!title.value.trim()){msg.textContent='Escribe el nombre de la rutina.';return}
    save.disabled=true;const v={title:title.value.trim(),exercises};
-   try{const out=await q(r?sb.from('routines').update(v).eq('id',r.id).select().single():sb.from('routines').insert({...v,user_id:uid}).select().single());await editor(box,uid,onPick,out.id)}finally{save.disabled=false}};
-  if(r){const del=el('button','Eliminar rutina');del.type='button';del.onclick=async()=>{if(!confirm('¿Eliminar la rutina?'))return;await q(sb.from('routines').delete().eq('id',r.id));editor(box,uid,onPick)};body.append(del)}
+   try{const out=await q(r?sb.from('routines').update(v).eq('id',r.id).select().single():sb.from('routines').insert({...v,user_id:uid}).select().single());if(box.listo)box.listo('Rutina guardada: '+out.title);else await editor(box,uid,onPick,out.id)}finally{save.disabled=false}};
+  if(r){const del=el('button','Eliminar rutina');del.type='button';del.onclick=async()=>{if(!confirm('¿Eliminar la rutina?'))return;await q(sb.from('routines').delete().eq('id',r.id));if(box.listo)box.listo('Rutina eliminada: '+r.title);else editor(box,uid,onPick)};body.append(del)}
   body.append(msg)};
  sel.onchange=draw;draw()}
 async function loadClient(){
@@ -412,8 +415,10 @@ function drawUsers(){const t=limpio($('qa').value),r=$('fRole').value,f=estados[
     if(u.role!=='admin'&&v.role==='admin'&&!confirm('Un administrador puede ver y cambiar los datos de todos. ¿Seguir?'))return;
     await q(sb.from('profiles').update(v).eq('id',u.id));await loadAdmin();$('aMsg').textContent='Guardado.'},'primary'),
    boton('Renovar 30 días',()=>renovar(u)),
-   boton('Rutinas',async()=>{$('aRut').hidden=false;$('aRutT').textContent='Rutinas de '+(u.full_name||u.email);await editor($('adminEd'),u.id);$('aRut').scrollIntoView()}));
+   boton('Rutinas',async()=>{$('aRutT').textContent='Rutinas de '+(u.full_name||u.email);$('adminEd').replaceChildren();$('aMsg').textContent='';await editor($('adminEd'),u.id);$('aRut').showModal()}));
   d.append(acts);return d}))}
+$('aRutX').onclick=()=>$('aRut').close();
+$('adminEd').listo=t=>{$('aRut').close();$('aMsg').textContent=t;$('aMsg').scrollIntoView({block:'center'})};
 $('qa').oninput=$('fRole').onchange=$('fState').onchange=drawUsers;
 function drawTeam(){const cli=all.filter(u=>u.role==='user');
  const caja=(titulo,list,vacio)=>{const d=el('div',null,'panel card');d.append(el('h3',titulo));list.forEach(u=>{const r=el('div',null,'row'),s=opciones(listaCoaches());s.value=u.coach_id||'';s.setAttribute('aria-label','Coach de '+quien(u.id));
