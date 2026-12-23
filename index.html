@@ -137,6 +137,7 @@ header{border-bottom:1px solid var(--line);margin-bottom:16px}
 #aRut{width:min(94vw,560px);max-height:88vh;padding:20px;border:1px solid var(--line);border-top:3px solid #3b82f6;border-radius:18px;background:var(--card);color:var(--ink);box-shadow:0 24px 60px #0009}
 #aRut::backdrop{background:#020b12b3}
 .dhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}.dhead h3{margin:0}
+#novedades p{margin:10px 0 0}#novedades .leida{color:var(--mute)}#novedades .nueva{border-left:3px solid #3b82f6;padding-left:10px}
 </style>
 </head>
 <body>
@@ -181,6 +182,7 @@ header{border-bottom:1px solid var(--line);margin-bottom:16px}
 <section id="client" hidden>
  <div class="top"><div><h2 id="hi">Tu rutina de hoy</h2><small id="day"></small></div></div>
  <div id="vHoy">
+  <div class="panel card"><div class="top"><h3>Novedades</h3><span id="nCount" class="tag warn" hidden></span></div><div id="novedades"></div><div class="acts"><button type="button" id="nOn" class="primary">Activar notificaciones</button><button type="button" id="nRead" hidden>Actualizar y marcar como leído</button></div><p><small id="nMsg" role="status"></small></p></div>
   <div class="panel card"><h3>Mensajes de tu entrenador</h3><div id="recados"></div></div>
   <div class="panel card"><h3>Consejo del día</h3><p id="frase"></p><button type="button" id="otra">Ver otro consejo</button></div>
   <div class="panel card"><h3>Calentamiento y precauciones</h3><ul><li>Calentamiento (10 min): movilidad suave de tobillo, cadera, columna torácica y hombros.</li><li>Caminata inclinada en trotadora (15 a 20 min): 8 a 12 % a ritmo conversacional.</li><li>Estiramientos (5 min): gemelos, cuádriceps, isquiotibiales y pecho.</li><li>Precauciones: calzado firme para el tobillo, vigila tu frecuencia cardíaca y detente ante mareo o dolor agudo.</li></ul></div>
@@ -221,7 +223,7 @@ const SUPABASE_ANON_KEY='sb_publishable_w5QEMX4osVqPSrfKBmnDow_X2OwVbco';
 const sb=/^https?:/.test(SUPABASE_URL)?supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
 const $=id=>document.getElementById(id);
 const guias={admin:['Resumen: cifras y pendientes.','Usuarios: busca, filtra y edita rol, coach y plan.','Equipo: asigna clientes a cada coach.','Actividad: consultas, sesiones y videos.','Herramientas: avisos y descarga de datos.'],login:['Si es tu primera vez, toca “Registrarse”.','Escribe tu nombre. El administrador asigna los roles y tu entrenador.','Después entra con tu correo en “Iniciar sesión”.'],
-client:['Hoy: anota kilos y repeticiones y marca cada serie hecha.','Tipo de serie: aproximación es para calentar y no suma volumen. Al fallo es hasta no poder más. Descendente es bajar el peso y seguir.','Superserie: haces dos ejercicios seguidos sin descanso entre ellos.','Para guardar la sesión, adjunta un video de tu técnica.','Puedes pedir ayuda a tu entrenador y activar recordatorios.','Abajo están tu historial y los videos de ejercicios.'],
+client:['Hoy: anota kilos y repeticiones y marca cada serie hecha.','Tipo de serie: aproximación es para calentar y no suma volumen. Al fallo es hasta no poder más. Descendente es bajar el peso y seguir.','Superserie: haces dos ejercicios seguidos sin descanso entre ellos.','Para guardar la sesión, adjunta un video de tu técnica.','Activa las notificaciones para saber cuando tu entrenador cambia tu rutina o te escribe.','Puedes pedir ayuda a tu entrenador y activar recordatorios.','Abajo están tu historial y los videos de ejercicios.'],
 coach:['Resumen: avisos, cifras principales y agenda del día.','Clientes: toca un nombre para ver sus sesiones y mensajes.','Rutinas: elige un cliente y agrega, edita o elimina ejercicios.','Videos: revisa la técnica que envían tus clientes.','Ejercicios: consulta la biblioteca.']};
 $('helpBtn').onclick=()=>{const v=['login','coach','client','admin'].find(s=>!$(s).hidden);$('guideList').replaceChildren(...guias[v].map(t=>{const li=document.createElement('li');li.textContent=t;return li}));$('guide').showModal()};
 let up=false;
@@ -254,7 +256,7 @@ async function enter(uid,hola){
  if(me.role==='admin')return loadAdmin();
  if(me.role==='coach')return loadCoach();
  if(hola){$('helloText').textContent='¡Hola, '+n+'!';$('hello').showModal()}
- await editor($('myEd'),me.id,renderRoutine);loadClient()}
+ await editor($('myEd'),me.id,renderRoutine);loadClient();loadNews();if(pushOk()&&Notification.permission==='granted')suscribir().catch(()=>pintarBoton(false))}
 $('mail').oninput=()=>{const [u,d]=$('mail').value.split('@');$('dom').replaceChildren();if(u)['gmail.com','outlook.cl','outlook.com','hotmail.com','hotmail.cl','yahoo.com'].filter(x=>x.startsWith((d||'').toLowerCase())&&x!==d).forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent='@'+x;b.onclick=()=>{$('mail').value=u+'@'+x;$('dom').replaceChildren()};$('dom').append(b)})};
 function reco(t){t=t.toLowerCase();
  if(/pecho|mareo|mared|desmay|respirar|ahog|palpit/.test(t))return['Que detenga el entrenamiento ahora.','Si hay dolor de pecho, desmayo o falta de aire, que llame al 131 (SAMU) de inmediato.','No retomar sin evaluación médica.'];
@@ -263,7 +265,7 @@ function reco(t){t=t.toLowerCase();
  if(/técnica|tecnica|no sé|no se |cómo|como /.test(t))return['Pedirle un video del ejercicio para corregirlo.','Practicar con menos peso y movimiento controlado.'];
  return['Contactar al cliente para entender mejor lo que necesita.']}
 function greet(t){$('hi').textContent=t||'Tu rutina de hoy';$('hiC').textContent=t||'Resumen'}
-$('out').onclick=async()=>{await sb.auth.signOut();location.reload()};
+$('out').onclick=async()=>{try{const reg=await navigator.serviceWorker?.getRegistration(),sub=await reg?.pushManager.getSubscription();if(sub)await sb.from('push_subscriptions').delete().eq('endpoint',sub.endpoint)}catch(e){}await sb.auth.signOut();location.reload()};
 const temas=[['','Clásico'],['cyber','⚡ Cyber'],['coquette','🎀 Coquette']];let tema=0;
 function pintar(){const [id,n]=temas[tema],r=document.documentElement;if(id)r.dataset.theme=id;else delete r.dataset.theme;$('theme').textContent=n}
 try{tema=Math.max(0,temas.findIndex(t=>t[0]===localStorage.getItem('tema')))}catch(e){}pintar();
@@ -441,6 +443,33 @@ function csv(nombreArchivo,filas){const celda=v=>{let t=String(v??'');if(/^[=+\-
 $('csvU').onclick=()=>csv('usuarios_newen.csv',[['Nombre','Correo','Rol','Coach','Plan hasta','Acceso libre'],...all.map(u=>[u.full_name,u.email,rolNombre[u.role],u.coach_id?quien(u.coach_id):'',u.plan_until?fecha(u.plan_until):'',u.is_free?'Sí':'No'])]);
 $('csvL').onclick=()=>csv('sesiones_newen.csv',[['Fecha','Usuario','Resumen'],...aLog.map(l=>[fecha(l.created_at),quien(l.user_id),l.summary])]);
 $('aReload').onclick=async()=>{await loadAdmin();$('aMsg').textContent='Información actualizada.'};
+// notificaciones
+const pushOk=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+function pintarBoton(on){$('nOn').textContent=on?'Notificaciones activadas ✓':'Activar notificaciones';$('nOn').disabled=on;$('nOn').className=on?'':'primary'}
+async function suscribir(){
+ const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
+ let sub=await reg.pushManager.getSubscription();
+ if(!sub){const {publicKey}=await (await fetch(SUPABASE_URL+'/functions/v1/push')).json();
+  const key=Uint8Array.from(atob(publicKey.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+  sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key})}
+ const {keys}=sub.toJSON(),{error}=await sb.rpc('save_push_subscription',{p_endpoint:sub.endpoint,p_p256dh:keys.p256dh,p_auth:keys.auth});
+ if(error)throw error;pintarBoton(true)}
+$('nOn').onclick=async()=>{const say=t=>$('nMsg').textContent=t;
+ if(!pushOk())return say('Para activarlas en iPhone, primero instala la app: compartir > Agregar a inicio, y ábrela desde el ícono.');
+ try{if(await Notification.requestPermission()!=='granted')return say('No diste permiso. Puedes cambiarlo en los ajustes del navegador para este sitio.');
+  say('Activando…');await suscribir();say('Listo. Te avisaremos cuando tu entrenador haga cambios.')}
+ catch(e){say('No se pudieron activar en este dispositivo. Intenta de nuevo.')}};
+async function loadNews(){if(!me||me.role!=='user')return;
+ const {data,error}=await sb.from('notifications').select('*').eq('user_id',me.id).order('created_at',{ascending:false}).limit(5);
+ if(error||!data)return;const nuevas=data.filter(n=>!n.read_at).length;
+ $('novedades').replaceChildren(...data.map(n=>{const p=el('p',null,n.read_at?'leida':'nueva');p.append(el('b',n.title),el('br'),n.body+' · '+fecha(n.created_at));return p}));
+ if(!data.length)$('novedades').textContent='Aquí verás los cambios que haga tu entrenador.';
+ $('nCount').hidden=$('nRead').hidden=!nuevas;$('nCount').textContent=nuevas+' sin leer'}
+$('nRead').onclick=async()=>{if(done()&&!confirm('Se actualizará tu rutina y se borrará lo que anotaste sin guardar. ¿Seguir?'))return;
+ await q(sb.from('notifications').update({read_at:new Date().toISOString()}).eq('user_id',me.id).is('read_at',null));
+ await editor($('myEd'),me.id,renderRoutine);await loadClient();loadNews()};
+navigator.serviceWorker?.addEventListener('message',loadNews);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me)loadNews()});
 let timer,turn=0;
 function remind(){if($('client').hidden)return;const t=turn++%2&&!savedToday?'¿Ya hiciste tu rutina?':'Recuerda tomar agua.';$('note').textContent=t;
  try{if(window.Notification&&Notification.permission==='granted')new Notification('Newen ka Kimün',{body:t})}catch(e){}}

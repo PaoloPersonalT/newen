@@ -131,3 +131,93 @@ create policy videos_delete on storage.objects for delete to authenticated using
 revoke execute on function public.handle_new_user() from public, anon, authenticated;
 revoke execute on function public.is_admin(), public.is_coach_of(uuid), public.is_active(), public.set_plan(uuid, timestamptz, boolean) from public, anon;
 grant execute on function public.is_admin(), public.is_coach_of(uuid), public.is_active(), public.set_plan(uuid, timestamptz, boolean) to authenticated;
+
+-- NOTIFICACIONES (además: desplegar supabase/functions/push con "Verify JWT" desactivado)
+-- En un proyecto nuevo, cambia la URL de la función en send_push().
+create extension if not exists pg_net;
+
+create table public.notifications (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  title text not null,
+  body text not null,
+  created_at timestamptz not null default now(),
+  read_at timestamptz,
+  pushed_at timestamptz
+);
+create index on public.notifications (user_id, created_at desc);
+alter table public.notifications enable row level security;
+revoke all on public.notifications from anon, authenticated;
+grant select on public.notifications to authenticated;
+grant update (read_at) on public.notifications to authenticated;
+create policy read_own on public.notifications for select to authenticated using (user_id = auth.uid());
+create policy mark_own on public.notifications for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+create table public.push_subscriptions (
+  endpoint text primary key check (endpoint ~ '^https://([a-z0-9-]+\.)*(fcm\.googleapis\.com|push\.apple\.com|push\.services\.mozilla\.com|notify\.windows\.com)/'),
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  p256dh text not null,
+  auth text not null,
+  created_at timestamptz not null default now()
+);
+alter table public.push_subscriptions enable row level security;
+revoke all on public.push_subscriptions from anon, authenticated;
+grant select, delete on public.push_subscriptions to authenticated;
+create policy read_own on public.push_subscriptions for select to authenticated using (user_id = auth.uid());
+create policy delete_own on public.push_subscriptions for delete to authenticated using (user_id = auth.uid());
+
+-- El mismo teléfono pasa a quien tenga la sesión iniciada
+create function public.save_push_subscription(p_endpoint text, p_p256dh text, p_auth text) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.uid() is null then raise exception 'Sin sesión'; end if;
+  insert into public.push_subscriptions(endpoint, user_id, p256dh, auth) values (p_endpoint, auth.uid(), p_p256dh, p_auth)
+  on conflict (endpoint) do update set user_id = excluded.user_id, p256dh = excluded.p256dh, auth = excluded.auth;
+end $$;
+revoke execute on function public.save_push_subscription(text,text,text) from public, anon;
+grant execute on function public.save_push_subscription(text,text,text) to authenticated;
+
+-- Claves de envío: solo las usa la función del servidor
+create table public.push_config (id int primary key check (id = 1), public_key text not null, private_key text not null);
+alter table public.push_config enable row level security;
+revoke all on public.push_config from anon, authenticated;
+
+create function public.notify_change() returns trigger language plpgsql security definer set search_path = '' as $$
+declare target uuid; t text; b text; actor text;
+begin
+  if tg_table_name = 'routines' then
+    target := case when tg_op = 'DELETE' then old.user_id else new.user_id end;
+  else
+    target := new.user_id;
+  end if;
+  if auth.uid() is null or auth.uid() = target or not exists(select 1 from public.profiles where id = target) then return null; end if;
+  select coalesce(nullif(full_name, ''), 'Tu entrenador') into actor from public.profiles where id = auth.uid();
+  if tg_table_name = 'routines' then
+    t := case tg_op when 'INSERT' then 'Nueva rutina' when 'UPDATE' then 'Rutina actualizada' else 'Rutina eliminada' end;
+    b := actor || case tg_op when 'INSERT' then ' te agregó la rutina «' when 'UPDATE' then ' actualizó tu rutina «' else ' eliminó la rutina «' end
+      || case when tg_op = 'DELETE' then old.title else new.title end || '»';
+  else
+    t := 'Nuevo mensaje';
+    b := actor || ' te dejó un mensaje';
+  end if;
+  -- evita repetir el mismo aviso si se guarda varias veces seguidas
+  if not exists(select 1 from public.notifications where user_id = target and body = b and read_at is null and created_at > now() - interval '2 minutes') then
+    insert into public.notifications(user_id, title, body) values (target, t, b);
+  end if;
+  return null;
+end $$;
+revoke execute on function public.notify_change() from public, anon, authenticated;
+create trigger notify after insert or update or delete on public.routines for each row execute function public.notify_change();
+create trigger notify after insert on public.messages for each row execute function public.notify_change();
+
+create function public.send_push() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  perform net.http_post(url := 'https://xhlzlbocyimumglxvinb.supabase.co/functions/v1/push', body := jsonb_build_object('id', new.id), headers := '{"Content-Type":"application/json"}'::jsonb);
+  return null;
+end $$;
+revoke execute on function public.send_push() from public, anon, authenticated;
+create trigger push after insert on public.notifications for each row execute function public.send_push();
+
+grant select, insert on public.push_config to service_role;
+grant select, update on public.notifications to service_role;
+grant select, delete on public.push_subscriptions to service_role;
