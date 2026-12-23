@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Newen">
 <meta name="theme-color" content="#0c2a6b">
 <meta name="claude:search" content="Newen ka Kimün es un prototipo de app de entrenamiento personal. El entrenador gestiona clientes y ejercicios, y el cliente registra sus series y pide ayuda. Tiene temas Clásico, Cyber y Coquette.">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Outfit:wght@500;600;700;800&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f3f7f5;--card:#fff;--ink:#0d241d;--mute:#52685f;--line:#d5e1dc;--go:#10b981;--deep:#073b2e;--bad:#b42318;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#081511;--card:#10221c;--ink:#e8f4ef;--mute:#98b0a6;--line:#24423700;--line:#244237;--bad:#ff8a7a;color-scheme:dark}}
@@ -85,15 +85,65 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:500;margin:14px 0 4px;pa
 .top{display:flex;justify-content:space-between;align-items:start;gap:12px}a{color:inherit}
 .set{display:grid;grid-template-columns:112px 1fr 1fr 28px;gap:8px;align-items:center;margin-top:8px}.set input[type=number]{width:100%;min-width:0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font:inherit;color:inherit}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}nav button{flex:1;border:0;border-radius:0;border-top:3px solid transparent;color:var(--mute);padding:14px}nav [aria-pressed=true]{color:var(--ink);border-color:var(--go)}
+
+/* marca y tipografía */
+h1,h2,.num,header b,.hero h1{font-family:Outfit,system-ui,sans-serif}
+h2{font-size:32px;font-weight:700}.stats .num{font-weight:700}
+header .brand{display:flex;align-items:center;gap:10px;font-size:25px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+header .brand img{width:40px;height:40px;border-radius:12px;box-shadow:0 4px 14px #2563eb55}
+header .brand::before,[data-theme=coquette] header .brand::before{content:none}
+[data-theme=coquette] header .brand img{filter:hue-rotate(105deg)}[data-theme=coquette] header .brand::after{content:"🎀";font-size:18px}
+/* login */
+#login{box-shadow:0 24px 60px #0c2a6b26;animation:sube .6s ease-out both}
+.hero{position:relative;overflow:hidden;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:-40%;z-index:-1;background:radial-gradient(circle at 30% 35%,#38bdf855,transparent 28%),radial-gradient(circle at 70% 65%,#bef26440,transparent 26%);animation:aurora 14s ease-in-out infinite alternate}
+.hero h1{font-size:clamp(34px,4.2vw,46px);font-weight:800;line-height:1.05;letter-spacing:-.03em;text-transform:none;animation:sube .7s .1s ease-out both}
+.hero h1 em{font-style:normal;display:block;color:#bef264}
+.hero p{margin:0;animation:sube .7s .3s ease-out both}
+.monitor{border:1px solid #ffffff2e;border-radius:18px;padding:12px 14px;background:linear-gradient(#ffffff0d 1px,transparent 1px) 0 0/100% 22px,linear-gradient(90deg,#ffffff0d 1px,transparent 1px) 0 0/22px 100%,#00000033;animation:sube .7s .2s ease-out both}
+.hero .monitor svg{width:100%;height:auto;display:block;overflow:visible;--pulso:#bef264}
+.hero .monitor path{fill:none;stroke:var(--pulso);stroke-linecap:round;stroke-linejoin:round;filter:none;animation:none;stroke-dasharray:none}
+.hero .monitor .base{stroke-width:2;opacity:.4}
+@media(min-width:701px){.form{display:flex;flex-direction:column;justify-content:center}}
+.hero .monitor .trail{stroke-width:4;stroke-dasharray:38 100;filter:drop-shadow(0 0 5px var(--pulso));animation:corre 3s linear infinite}
+.hero .monitor .head{stroke:#fff;stroke-width:6;stroke-dasharray:1.5 136.5;filter:drop-shadow(0 0 8px var(--pulso));animation:punta 3s linear infinite}
+.mfoot{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font:600 12px Outfit,sans-serif;letter-spacing:.04em;opacity:.9}
+.heart{color:#fb7185;font-size:20px;line-height:1;animation:latido 1.5s ease-in-out infinite}
+[data-theme=cyber] .hero .monitor svg{--pulso:#22d3ee}[data-theme=cyber] .hero h1 em{color:#67e8f9}
+[data-theme=coquette] .hero .monitor svg{--pulso:#ffd1e3}[data-theme=coquette] .hero h1 em{color:#ffe4ef}[data-theme=coquette] .heart{color:#ffd1e3}
+.form>*{animation:sube .5s ease-out both}
+input,select,textarea{transition:border-color .2s,box-shadow .2s}
+input:focus,textarea:focus{border-color:var(--go);box-shadow:0 0 0 4px #3b82f62e}
+/* botones que resaltan */
+button{transition:transform .18s,box-shadow .18s,filter .18s,border-color .18s}
+@media(hover:hover){
+ button:not(:disabled):hover{transform:translateY(-2px);border-color:var(--go);box-shadow:0 8px 20px #2563eb40;filter:brightness(1.07)}
+ .tabs button:hover,nav button:hover{box-shadow:none;transform:none;color:var(--ink)}
+ [data-theme=coquette] button:not(:disabled):hover{box-shadow:0 8px 20px #db277755}
+ [data-theme=cyber] button:not(:disabled):hover{box-shadow:0 0 18px #22d3ee80}
+}
+button:not(:disabled):active{transform:scale(.97)}
+.primary{position:relative;overflow:hidden}.primary::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,#ffffff80,transparent);transform:skewX(-20deg);pointer-events:none}
+.primary:hover::after{left:130%;transition:left .6s}
+@keyframes corre{from{stroke-dashoffset:38}to{stroke-dashoffset:-100}}
+@keyframes punta{from{stroke-dashoffset:1.5}to{stroke-dashoffset:-136.5}}
+@keyframes latido{0%,40%,100%{transform:scale(1)}15%{transform:scale(1.35)}30%{transform:scale(1.1)}}
+@keyframes aurora{from{transform:translate(-8%,-5%)}to{transform:translate(8%,6%)}}
+@keyframes sube{from{opacity:0;transform:translateY(14px)}}
+@media(max-width:700px){.hero{min-height:0;padding:24px 20px;gap:16px}.hero h1{font-size:34px}.hero p{font-size:14px}.form{padding:24px 20px}header{padding:12px 14px;gap:6px}header .brand{font-size:18px;gap:8px}header .brand img{width:32px;height:32px}header button{padding:6px 9px;font-size:13px}.hero h1{font-size:30px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.hero .monitor .head{display:none}.hero .monitor .trail{stroke-dasharray:none}}
 </style>
 </head>
 <body>
-<header style="flex-wrap:wrap"><b>Newen ka Kimün</b><div><button id="helpBtn" aria-label="Ayuda: cómo usar la app">?</button> <button id="theme">Cambiar tema</button> <button id="out" hidden>Cerrar sesión</button></div></header>
+<header style="flex-wrap:wrap"><b class="brand"><img src="icon.svg" alt="">Newen ka Kimün</b><div><button id="helpBtn" aria-label="Ayuda: cómo usar la app">?</button> <button id="theme">Cambiar tema</button> <button id="out" hidden>Cerrar sesión</button></div></header>
 <main>
 <section id="login" class="login">
  <div class="hero">
-  <h1>Entrena con un plan, sesión a sesión.</h1>
-  <svg viewBox="0 0 320 80" aria-hidden="true"><path d="M0 48H80L96 48 108 20 124 70 140 8 154 48H210L222 34 234 48H320"/></svg>
+  <h1>Entrena con un plan, <em>sesión a sesión.</em></h1>
+  <div class="monitor" aria-hidden="true">
+   <svg viewBox="0 0 320 130"><path class="base" pathLength="100" d="M0 70H46l9-9 9 9h22l14-46 36 82 13-58 9 22h26l7-12 8 24 7-12h34l10-8 10 8h60"/><path class="trail" pathLength="100" d="M0 70H46l9-9 9 9h22l14-46 36 82 13-58 9 22h26l7-12 8 24 7-12h34l10-8 10 8h60"/><path class="head" pathLength="100" d="M0 70H46l9-9 9 9h22l14-46 36 82 13-58 9 22h26l7-12 8 24 7-12h34l10-8 10 8h60"/></svg>
+   <div class="mfoot"><span class="heart">♥</span><span>Newen · fuerza</span><span>Kimün · conocimiento</span></div>
+  </div>
   <p>Agenda, rutinas y progreso de tus clientes en un solo lugar. Hecho para entrenadores en Chile.</p>
  </div>
  <form class="form" id="f" novalidate>
