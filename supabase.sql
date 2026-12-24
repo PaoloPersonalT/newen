@@ -221,3 +221,6 @@ create trigger push after insert on public.notifications for each row execute fu
 grant select, insert on public.push_config to service_role;
 grant select, update on public.notifications to service_role;
 grant select, delete on public.push_subscriptions to service_role;
+
+-- Migración: días de la semana de cada rutina (1 = lunes … 7 = domingo)
+alter table public.routines add column days smallint[] not null default '{}' constraint routines_days_validos check (days <@ array[1,2,3,4,5,6,7]::smallint[]);

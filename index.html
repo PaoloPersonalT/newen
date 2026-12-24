@@ -141,6 +141,34 @@ header{border-bottom:1px solid var(--line);margin-bottom:16px}
 .linkbtn{border:0;background:none;padding:4px 0;color:var(--mute);text-decoration:underline;font-size:14px}
 @media(hover:hover){button.linkbtn:not(:disabled):hover{box-shadow:none;transform:none;color:var(--ink)}}
 #reset{width:min(92vw,380px);padding:24px;border:1px solid var(--line);border-top:3px solid #3b82f6;border-radius:18px;background:var(--card);color:var(--ink)}#reset::backdrop{background:#020b12b3}#reset h3{margin:0}
+/* semana y editor de rutinas */
+.semana{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.semana .dia{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;padding:8px 2px;min-height:68px;border-radius:12px;background:var(--bg)}
+.dia b{font:700 13px Outfit,system-ui,sans-serif}.dia span{font-size:10px;line-height:1.2;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.dia.on{background:#3b82f622;border-color:#3b82f6}.dia.on span{color:var(--ink)}.dia.hoy b{background:var(--go);color:#04251b;border-radius:99px;padding:0 7px}.dia.sel{box-shadow:inset 0 0 0 2px #3b82f6}
+.dias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.dias label{margin:0;position:relative;cursor:pointer}.dias input{position:absolute;opacity:0;width:1px;height:1px}
+.dias span{display:block;text-align:center;padding:10px 0;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:13px;font-weight:600}
+.dias input:checked+span{background:var(--go);border-color:var(--go);color:#04251b}.dias input:focus-visible+span{outline:3px solid var(--go);outline-offset:2px}.dias input:disabled+span{opacity:.6}
+.paso{font:700 14px Outfit,system-ui,sans-serif;margin-top:8px;display:block}
+.ejs{counter-reset:ej;display:flex;flex-direction:column;gap:10px}
+.ex{counter-increment:ej;position:relative;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-left:4px solid #3b82f6;border-radius:12px;padding:10px}
+.ex::before{content:"Ejercicio " counter(ej);grid-column:1/-1;font:700 13px Outfit,system-ui,sans-serif;color:var(--mute);min-height:30px}
+.ex label{margin:0;font-size:12px;color:var(--mute);min-width:0}.ex label:first-of-type{grid-column:1/-1}.ex input{width:100%;margin-top:2px;font-size:15px}
+.ex .quita{position:absolute;top:6px;right:6px;padding:2px 10px}
+.add{border-style:dashed;border-width:2px}.borrar{border:0;background:none;color:var(--bad);font-size:14px}
+/* panel del coach */
+#coach{grid-template-columns:190px minmax(0,1fr)}
+.side{position:sticky;top:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px}
+.side button{display:flex;align-items:center;gap:10px;font-weight:600}.side button::before{font-size:18px}
+.side [data-c=Res]::before{content:"🏠"}.side [data-c=Cli]::before{content:"👥"}.side [data-c=Rut]::before{content:"📅"}.side [data-c=Vid]::before{content:"🎥"}.side [data-c=Pro]::before{content:"📈"}.side [data-c=Eje]::before{content:"🏋️"}
+.sec-t{font:700 18px Outfit,system-ui,sans-serif;margin:0}
+.fila{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.fila:last-child{border:0}.fila>div{flex:1;min-width:0;overflow-wrap:anywhere}.fila small{display:block}
+.ava{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:700 17px Outfit,system-ui,sans-serif;color:#fff;background:linear-gradient(140deg,#2563eb,#065f46)}
+.cli summary{list-style:none;display:flex;align-items:center;gap:12px;cursor:pointer}.cli summary::-webkit-details-marker{display:none}.cli summary>div{flex:1;min-width:0;overflow-wrap:anywhere}.cli summary small{display:block}.cli summary::after{content:"›";font-size:24px;color:var(--mute)}.cli[open] summary::after{transform:rotate(90deg)}
+.cli h4{margin:18px 0 6px;font:700 15px Outfit,system-ui,sans-serif;border-top:1px solid var(--line);padding-top:12px}.cli p{margin:6px 0}.cli>button{margin:4px 6px 0 0}
+@media(max-width:640px){#coach{grid-template-columns:minmax(0,1fr);gap:12px}.side{position:static;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible}.side button{flex-direction:column;gap:2px;font-size:13px;padding:8px 2px;justify-content:center}}
+#hiC{background-size:100% 100%;font-size:clamp(28px,5vw,44px)}
+@media(max-width:480px){.semana{gap:3px}.semana .dia{padding:8px 0;min-width:0}.dia span{font-size:9px;letter-spacing:-.02em}.semana~* {min-width:0}}
 </style>
 </head>
 <body>
@@ -171,13 +199,13 @@ header{border-bottom:1px solid var(--line);margin-bottom:16px}
 </section>
 
 <section id="coach" hidden>
- <div class="side" id="side"><button data-c="Res" aria-pressed="true">Resumen</button><button data-c="Cli" aria-pressed="false">Clientes</button><button data-c="Eje" aria-pressed="false">Ejercicios</button><button data-c="Rut" aria-pressed="false">Rutinas</button><button data-c="Vid" aria-pressed="false">Videos</button><button data-c="Pro" aria-pressed="false">Progreso</button></div>
+ <div class="side" id="side"><button data-c="Res" aria-pressed="true">Inicio</button><button data-c="Cli" aria-pressed="false">Clientes</button><button data-c="Rut" aria-pressed="false">Rutinas</button><button data-c="Vid" aria-pressed="false">Videos</button><button data-c="Pro" aria-pressed="false">Progreso</button><button data-c="Eje" aria-pressed="false">Ejercicios</button></div>
  <div>
-  <h2 id="hiC">Resumen</h2>
-  <div id="cRes"><p id="alert" role="status" style="color:var(--bad)"></p><div class="stats" id="stats"></div></div>
-  <div id="cCli" hidden><div class="find"><input type="text" id="newC" placeholder="Buscar cliente" aria-label="Buscar cliente"></div><p id="noC" role="status"></p><div class="panel" id="clients"></div></div>
+  <h2 id="hiC">Inicio</h2>
+  <div id="cRes"><p id="alert" role="status" style="color:var(--bad)"></p><div class="stats" id="stats"></div><div class="panel card"><h3>Hoy les toca entrenar</h3><div id="hoyList"></div></div><div class="panel card" id="sinBox"><h3>Sin días asignados</h3><div id="sinList"></div></div></div>
+  <div id="cCli" hidden><div class="find"><input type="text" id="newC" placeholder="Buscar cliente" aria-label="Buscar cliente"></div><p id="noC" role="status"></p><div id="clients"></div></div>
   <div id="cEje" hidden><form class="find" id="nuevo"><input type="text" id="exN" placeholder="Nuevo ejercicio" aria-label="Nombre del nuevo ejercicio"><select id="exG" aria-label="Grupo" style="font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px"></select><button class="primary">Agregar ejercicio</button></form><p id="exMsg" role="status"></p><details class="panel card"><summary><b>Importar lista de ejercicios</b></summary><textarea id="imp" rows="6" aria-label="Lista de ejercicios" placeholder="Pega tu lista: el nombre del grupo en una línea y debajo un ejercicio por línea" style="width:100%;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px"></textarea><button class="primary" id="impBtn">Importar</button><p id="impMsg" role="status"></p></details><div class="find"><input type="text" id="q" placeholder="Buscar ejercicio" aria-label="Buscar ejercicio"></div><div class="panel" id="lib"></div></div>
-  <div id="cRut" hidden><div class="panel card"><label for="selC">Cliente</label><select id="selC" class="f"></select><div id="coachEd"></div></div></div>
+  <div id="cRut" hidden><div class="panel card ed"><label for="selC" class="paso">1. Elige el cliente</label><select id="selC" class="f"></select></div><div class="panel card"><div id="coachEd"></div></div></div>
   <div id="cVid" hidden><div class="panel card" id="inbox"></div></div>
   <div id="cPro" hidden><div class="panel card" id="prog"></div></div>
  </div>
@@ -186,6 +214,7 @@ header{border-bottom:1px solid var(--line);margin-bottom:16px}
 <section id="client" hidden>
  <div class="top"><div><h2 id="hi">Tu rutina de hoy</h2><small id="day"></small></div></div>
  <div id="vHoy">
+  <div class="panel card"><h3>Tu semana</h3><div id="semana" class="semana"></div></div>
   <div class="panel card"><div class="top"><h3>Novedades</h3><span id="nCount" class="tag warn" hidden></span></div><div id="novedades"></div><div class="acts"><button type="button" id="nOn" class="primary">Activar notificaciones</button><button type="button" id="nRead" hidden>Actualizar y marcar como leído</button></div><p><small id="nMsg" role="status"></small></p></div>
   <div class="panel card"><h3>Mensajes de tu entrenador</h3><div id="recados"></div></div>
   <div class="panel card"><h3>Consejo del día</h3><p id="frase"></p><button type="button" id="otra">Ver otro consejo</button></div>
@@ -271,7 +300,7 @@ function reco(t){t=t.toLowerCase();
  if(/cansa|fatiga|agotad|sueño|pesad/.test(t))return['Bajar series o carga en la próxima sesión.','Revisar sueño y días de descanso.'];
  if(/técnica|tecnica|no sé|no se |cómo|como /.test(t))return['Pedirle un video del ejercicio para corregirlo.','Practicar con menos peso y movimiento controlado.'];
  return['Contactar al cliente para entender mejor lo que necesita.']}
-function greet(t){$('hi').textContent=t||'Tu rutina de hoy';$('hiC').textContent=t||'Resumen'}
+function greet(t){$('hi').textContent=t||'Tu rutina de hoy';$('hiC').textContent=t||'Inicio'}
 $('out').onclick=async()=>{try{const reg=await navigator.serviceWorker?.getRegistration(),sub=await reg?.pushManager.getSubscription();if(sub)await sb.from('push_subscriptions').delete().eq('endpoint',sub.endpoint)}catch(e){}await sb.auth.signOut();location.reload()};
 const temas=[['','Clásico'],['cyber','⚡ Cyber'],['coquette','🎀 Coquette']];let tema=0;
 function pintar(){const [id,n]=temas[tema],r=document.documentElement;if(id)r.dataset.theme=id;else delete r.dataset.theme;$('theme').textContent=n}
@@ -291,24 +320,38 @@ function renderRoutine(r){
   b('Agregar serie').onclick=()=>{const rows=c.querySelectorAll('.set'),n=rows[rows.length-1].cloneNode(true);n.querySelectorAll('input').forEach(i=>{i.value='';i.checked=false});a.before(n);prog()};
   if(j<cards.length-1){const s=b('Superserie con el siguiente');s.setAttribute('aria-pressed',false);s.onclick=()=>{const on=c.dataset.ss!=='1';c.dataset.ss=on?'1':'';s.setAttribute('aria-pressed',on);mark();prog()}}c.append(a)});
  $('routine').dataset.title=r?.title||'';prog()}
+const DIAS=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+const hoy=()=>(new Date().getDay()+6)%7+1;
+function semana(box,list,sel,onDay){box.className='semana';box.replaceChildren(...DIAS.map((t,i)=>{const n=i+1,rs=list.filter(r=>r.days?.includes(n)),b=el('button',null,'dia'+(rs.length?' on':'')+(n===hoy()?' hoy':'')+(rs.some(r=>r.id===sel)?' sel':''));
+  b.type='button';b.append(el('b',t),el('span',rs.map(r=>r.title).join(' + ')||'Libre'));b.setAttribute('aria-label',t+': '+(rs.map(r=>r.title).join(', ')||'libre'));b.onclick=()=>onDay(rs,n);return b}))}
 async function editor(box,uid,onPick=()=>{},pick){
  const list=await q(sb.from('routines').select('*').eq('user_id',uid).order('updated_at',{ascending:false}));
- const sel=el('select'),body=el('div',null,'ed');box.className='ed';box.replaceChildren(sel,body);sel.setAttribute('aria-label','Rutina');
+ const mio=box===$('myEd'),sel=el('select',null,'f'),body=el('div',null,'ed'),week=mio?$('semana'):el('div');let nuevoDia=0;
+ box.className='ed';box.replaceChildren(...(mio?[]:[el('span','Semana del cliente · toca un día','paso'),week]),el('span',mio?'Rutina':'2. Elige o crea la rutina','paso'),sel,body);sel.setAttribute('aria-label','Rutina');
  list.forEach(r=>sel.append(new Option(r.title,r.id)));sel.append(new Option('+ Nueva rutina',''));
- if(pick!=null)sel.value=pick;
- const draw=()=>{const r=list.find(x=>x.id===sel.value),can=!r||me.role!=='user'||r.created_by===me.id;onPick(r);body.replaceChildren();
-  const title=el('input');title.placeholder='Nombre de la rutina';title.value=r?.title||'';title.disabled=!can;
-  const rows=el('div',null,'ed');body.append(title,rows);
-  const fila=(x={})=>{const d=el('div',null,'ex');[['name','Ejercicio'],['sets','Series'],['reps','Reps'],['rest','Desc.']].forEach(([k,p])=>{const i=el('input');i.name=k;i.placeholder=p;i.setAttribute('aria-label',p);i.value=x[k]??'';i.disabled=!can;if(k==='name')i.setAttribute('list','exList');if(k==='sets'){i.type='number';i.min=1;i.max=20}d.append(i)});
-   if(can){const b=el('button','✕');b.type='button';b.setAttribute('aria-label','Eliminar ejercicio');b.onclick=()=>d.remove();d.append(b)}rows.append(d)};
-  (r?.exercises||[]).forEach(fila);
+ const deHoy=list.find(r=>r.days?.includes(hoy()));
+ if(pick!=null)sel.value=pick;else if(deHoy)sel.value=deHoy.id;
+ const pintaSemana=()=>semana(week,list,sel.value,(rs,n)=>{
+   if(mio&&!rs.length)return;
+   const i=rs.findIndex(r=>r.id===sel.value),id=rs.length?rs[(i+1)%rs.length].id:'';
+   if(mio&&id!==sel.value&&done()&&!confirm('Se borrará lo que anotaste sin guardar. ¿Cambiar de rutina?'))return;
+   nuevoDia=rs.length?0:n;sel.value=id;draw()});
+ const draw=()=>{const r=list.find(x=>x.id===sel.value),can=!r||me.role!=='user'||r.created_by===me.id;onPick(r);body.replaceChildren();pintaSemana();
+  const campo=(t,i)=>{const l=el('label',t);l.append(i);return l};
+  const title=el('input',null,'f');title.placeholder='Ej: Pierna y glúteo';title.value=r?.title||'';title.disabled=!can;title.setAttribute('aria-label','Nombre de la rutina');
+  const dias=el('div',null,'dias'),marcados=r?r.days||[]:nuevoDia?[nuevoDia]:[];nuevoDia=0;
+  DIAS.forEach((t,i)=>{const l=el('label'),c=el('input');c.type='checkbox';c.value=i+1;c.checked=marcados.includes(i+1);c.disabled=!can;l.append(c,el('span',t));dias.append(l)});
+  const rows=el('div',null,'ejs');body.append(el('span','Nombre','paso'),title,el('span','¿Qué días se hace?','paso'),dias,el('span','Ejercicios','paso'),rows);
+  const fila=(x={})=>{const d=el('div',null,'ex');[['name','Ejercicio'],['sets','Series'],['reps','Reps'],['rest','Descanso']].forEach(([k,t])=>{const i=el('input',null,'f');i.name=k;i.value=x[k]??'';i.disabled=!can;if(k==='name'){i.setAttribute('list','exList');i.placeholder='Escribe o elige de la lista'}if(k==='sets'){i.type='number';i.min=1;i.max=20;i.placeholder='3'}if(k==='reps')i.placeholder='10';if(k==='rest')i.placeholder='60 s';d.append(campo(t,i))});
+   if(can){const b=el('button','✕','quita');b.type='button';b.setAttribute('aria-label','Eliminar ejercicio');b.onclick=()=>d.remove();d.append(b)}rows.append(d)};
+  (r?.exercises||[]).forEach(fila);if(!r)fila();
   if(!can){body.append(el('small','Rutina de tu entrenador (solo lectura).'));return}
-  const add=el('button','Agregar ejercicio'),save=el('button','Guardar rutina','primary'),msg=el('small');add.type=save.type='button';add.onclick=()=>fila();body.append(add,save);
+  const add=el('button','＋ Agregar ejercicio','add'),save=el('button','Guardar rutina','primary'),msg=el('small');add.type=save.type='button';msg.setAttribute('role','status');add.onclick=()=>fila();body.append(add,save);
   save.onclick=async()=>{const exercises=[...rows.children].map(d=>Object.fromEntries([...d.querySelectorAll('input')].map(i=>[i.name,i.name==='sets'?+i.value||3:i.value.trim()]))).filter(x=>x.name);
    if(!title.value.trim()){msg.textContent='Escribe el nombre de la rutina.';return}
-   save.disabled=true;const v={title:title.value.trim(),exercises};
-   try{const out=await q(r?sb.from('routines').update(v).eq('id',r.id).select().single():sb.from('routines').insert({...v,user_id:uid}).select().single());if(box.listo)box.listo('Rutina guardada: '+out.title);else await editor(box,uid,onPick,out.id)}finally{save.disabled=false}};
-  if(r){const del=el('button','Eliminar rutina');del.type='button';del.onclick=async()=>{if(!confirm('¿Eliminar la rutina?'))return;await q(sb.from('routines').delete().eq('id',r.id));if(box.listo)box.listo('Rutina eliminada: '+r.title);else editor(box,uid,onPick)};body.append(del)}
+   save.disabled=true;const v={title:title.value.trim(),exercises,days:[...dias.querySelectorAll('input:checked')].map(c=>+c.value)};
+   try{const out=await q(r?sb.from('routines').update(v).eq('id',r.id).select().single():sb.from('routines').insert({...v,user_id:uid}).select().single());box.cambio?.();if(box.listo)box.listo('Rutina guardada: '+out.title);else await editor(box,uid,onPick,out.id)}finally{save.disabled=false}};
+  if(r){const del=el('button','Eliminar rutina','borrar');del.type='button';del.onclick=async()=>{if(!confirm('¿Eliminar la rutina?'))return;await q(sb.from('routines').delete().eq('id',r.id));box.cambio?.();if(box.listo)box.listo('Rutina eliminada: '+r.title);else editor(box,uid,onPick)};body.append(del)}
   body.append(msg)};
  sel.onchange=draw;draw()}
 async function loadClient(){
@@ -346,16 +389,25 @@ const grupos=Object.entries({
 }).map(([g,t])=>[g,t.split('|')]);
 const names=grupos.flatMap(g=>g[1]);
 const rows=a=>a.map(t=>`<div class="row"><span></span><span>${t}</span></div>`).join('');
-let people=[],logs=[],msgs=[],nRut=0,abierto='';
+let people=[],logs=[],msgs=[],ruts=[],abierto='';
 const nombre=id=>{const p=people.find(x=>x.id===id);return p?p.full_name||p.email:''};
 const ayuda=id=>msgs.filter(m=>m.user_id===id&&m.sender_id===id&&!m.read_at);
+const inicial=t=>el('span',(t||'?').trim().charAt(0).toUpperCase(),'ava');
+function irA(c,id){if(c==='Rut'&&id){$('selC').value=id;pickClient()}if(c==='Cli'&&id){abierto=id;$('newC').value='';$('clients').replaceChildren(...people.map(card));filtrar()}go(c);scrollTo(0,0)}
+function linea(p,detalle,texto,fn){const d=el('div',null,'fila'),m=el('div'),b=el('button',texto);b.type='button';b.onclick=fn;m.append(el('b',nombre(p.id)),el('small',detalle));d.append(inicial(nombre(p.id)),m,b);return d}
 function stats(){if(me?.role!=='coach')return;
- $('stats').innerHTML=[['Clientes',people.length,'Cli'],['Ejercicios',names.length,'Eje'],['Rutinas',nRut,'Rut'],['Videos',logs.filter(l=>l.video_url).length,'Vid']].map(([t,n,c])=>`<button data-c="${c}">${t}<span class="num">${n}</span></button>`).join('')}
+ $('stats').innerHTML=[['Clientes',people.length,'Cli'],['Rutinas',ruts.length,'Rut'],['Videos',logs.filter(l=>l.video_url).length,'Vid'],['Ejercicios',names.length,'Eje']].map(([t,n,c])=>`<button data-c="${c}">${t}<span class="num">${n}</span></button>`).join('');
+ const toca=people.map(p=>[p,ruts.filter(r=>r.user_id===p.id&&r.days?.includes(hoy()))]).filter(x=>x[1].length);
+ $('hoyList').replaceChildren(...toca.map(([p,rs])=>linea(p,rs.map(r=>r.title).join(' + ')+(logs.some(l=>l.user_id===p.id&&fecha(l.created_at)===fecha(Date.now()))?' · Hecho ✓':' · Pendiente'),'Ver rutina',()=>irA('Rut',p.id))));
+ if(!toca.length)$('hoyList').textContent='Nadie tiene rutina programada para hoy.';
+ const sin=people.filter(p=>!ruts.some(r=>r.user_id===p.id&&r.days?.length));
+ $('sinBox').hidden=!sin.length;$('sinList').replaceChildren(...sin.map(p=>linea(p,'Aún no tiene semana armada','Armar semana',()=>irA('Rut',p.id))))}
 async function loadCoach(){
  people=await q(sb.from('profiles').select('*').eq('coach_id',me.id).eq('role','user').order('full_name'));
  const ids=people.map(p=>p.id);
- const [a,b,c]=await Promise.all([q(sb.from('workout_logs').select('*').in('user_id',ids).order('created_at',{ascending:false}).limit(100)),q(sb.from('messages').select('*').in('user_id',ids).order('created_at',{ascending:false}).limit(200)),q(sb.from('routines').select('id').in('user_id',ids))]);
- logs=a;msgs=b;nRut=c.length;
+ const [a,b,c]=await Promise.all([q(sb.from('workout_logs').select('*').in('user_id',ids).order('created_at',{ascending:false}).limit(100)),q(sb.from('messages').select('*').in('user_id',ids).order('created_at',{ascending:false}).limit(200)),q(sb.from('routines').select('id,user_id,title,days').in('user_id',ids))]);
+ logs=a;msgs=b;ruts=c;
+ $('coachEd').cambio=async()=>{ruts=await q(sb.from('routines').select('id,user_id,title,days').in('user_id',ids));stats()};
  $('clients').replaceChildren(...people.map(card));filtrar();stats();
  const h=people.filter(p=>ayuda(p.id).length);$('alert').textContent=h.length?'Necesitan ayuda: '+h.map(p=>nombre(p.id)).join(', ')+'. Revisa en Clientes.':'';
  $('inbox').replaceChildren(...logs.filter(l=>l.video_url).map(video));if(!$('inbox').children.length)$('inbox').textContent='Cuando un cliente envíe un video, aparecerá aquí.';
@@ -365,17 +417,19 @@ async function loadCoach(){
 function pickClient(){const id=$('selC').value;if(id)editor($('coachEd'),id);else $('coachEd').textContent='No tienes clientes asignados. Pide al administrador que te los asigne.'}
 $('selC').onchange=pickClient;
 function video(l){const d=el('div'),b=el('button','Ver video');b.type='button';b.onclick=async()=>{const {signedUrl}=await q(sb.storage.from('videos').createSignedUrl(l.video_url,3600)),v=el('video');v.src=signedUrl;v.controls=v.playsInline=true;v.style.cssText='width:100%;max-height:360px';b.replaceWith(v)};d.append(el('p',nombre(l.user_id)+', '+fecha(l.created_at)),b);return d}
-function card(p){const d=el('details',null,'card'),add=(t,x)=>{const e=el(t,x);d.append(e);return e},mias=logs.filter(l=>l.user_id===p.id),h=ayuda(p.id);
- add('summary',`${nombre(p.id)}: ${h.length?'necesita ayuda':mias.length?'registró su rutina':'sin registro todavía'}`);
- add('p','Correo: '+p.email);
- add('p',p.is_free?'Acceso libre.':vencido(p)?'Plan vencido: acceso bloqueado.':'Plan activo hasta '+fecha(p.plan_until));
- mias.slice(0,5).forEach(l=>add('p',fecha(l.created_at)+': '+l.summary));
+function card(p){const d=el('details',null,'panel card cli'),add=(t,x,c)=>{const e=el(t,x,c);d.append(e);return e},mias=logs.filter(l=>l.user_id===p.id),h=ayuda(p.id);
+ const sum=add('summary'),info=el('div');info.append(el('b',nombre(p.id)),el('small',mias.length?'Última sesión: '+fecha(mias[0].created_at):'Sin sesiones todavía'));
+ sum.append(inicial(nombre(p.id)),info,el('span',h.length?'Necesita ayuda':vencido(p)?'Vencido':'Activo','tag '+(h.length||vencido(p)?'bad':'admin')));
+ const ir=add('button','📅 Ver semana y rutinas','primary');ir.type='button';ir.onclick=()=>irA('Rut',p.id);
+ add('h4','Plan');add('p',p.is_free?'Acceso libre.':vencido(p)?'Plan vencido: acceso bloqueado.':'Plan activo hasta '+fecha(p.plan_until));add('small',p.email);add('br');
  const plan=(t,until,free)=>{const b=add('button',t);b.type='button';b.onclick=async()=>{await q(sb.rpc('set_plan',{client:p.id,until,free}));abierto=p.id;loadCoach()}};
  const base=Math.max(+new Date(p.plan_until||0),Date.now()),mes=new Date(Date.now()+30*864e5).toISOString();
  plan(p.is_free?'Volver al plan mensual':'Dejar acceso libre',p.is_free?mes:p.plan_until,!p.is_free);
  if(!p.is_free){plan('Pago recibido: renovar 30 días',new Date(base+30*864e5).toISOString(),false);if(!vencido(p))plan('Bloquear ahora',new Date().toISOString(),false)}
+ add('h4','Últimas sesiones');mias.slice(0,5).forEach(l=>add('p',fecha(l.created_at)+': '+l.summary));if(!mias.length)add('p','Sin sesiones todavía.');
+ if(h.length)add('h4','Pide ayuda');
  h.forEach(m=>{add('p','Mensaje: '+m.body);const ul=add('ul');reco(m.body).forEach(r=>ul.append(el('li',r)));const b=add('button','Marcar como resuelto');b.type='button';b.onclick=async()=>{await q(sb.from('messages').update({read_at:new Date().toISOString()}).eq('id',m.id));abierto=p.id;loadCoach()}});
- add('b','Mensajes enviados');msgs.filter(m=>m.user_id===p.id&&m.sender_id!==p.id).forEach(m=>add('p',`${fecha(m.created_at)}: ${m.body} (${m.read_at?'Recibido ✓':'Pendiente'})`));
+ add('h4','Mensajes');msgs.filter(m=>m.user_id===p.id&&m.sender_id!==p.id).forEach(m=>add('p',`${fecha(m.created_at)}: ${m.body} (${m.read_at?'Recibido ✓':'Pendiente'})`));
  const f=add('form');f.className='find';const inp=el('input');inp.type='text';inp.maxLength=1000;inp.placeholder='Escribe un mensaje';inp.setAttribute('aria-label',inp.placeholder);f.append(inp,el('button','Enviar mensaje','primary'));
  f.onsubmit=async e=>{e.preventDefault();const body=inp.value.trim();if(!body)return;await q(sb.from('messages').insert({user_id:p.id,body}));abierto=p.id;loadCoach()};
  d.open=abierto===p.id;return d}
