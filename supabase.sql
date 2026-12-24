@@ -224,3 +224,111 @@ grant select, delete on public.push_subscriptions to service_role;
 
 -- Migración: días de la semana de cada rutina (1 = lunes … 7 = domingo)
 alter table public.routines add column days smallint[] not null default '{}' constraint routines_days_validos check (days <@ array[1,2,3,4,5,6,7]::smallint[]);
+
+-- Panel de Control: propietario, registro de eventos, mantenimiento y respaldo
+create table public.app_owner (user_id uuid primary key references auth.users(id) on delete cascade);
+alter table public.app_owner enable row level security;
+revoke all on public.app_owner from anon, authenticated;
+
+create function public.is_owner() returns boolean language sql stable security definer set search_path = '' as
+$$ select exists(select 1 from public.app_owner where user_id = auth.uid()) $$;
+
+create table public.app_state (id int primary key default 1 check (id = 1), maintenance boolean not null default false,
+  message text not null default '' check (length(message) <= 300), updated_at timestamptz not null default now());
+insert into public.app_state(id) values (1);
+alter table public.app_state enable row level security;
+revoke all on public.app_state from anon, authenticated;
+grant select on public.app_state to anon, authenticated;
+grant update (maintenance, message, updated_at) on public.app_state to authenticated;
+create policy leer on public.app_state for select to anon, authenticated using (true);
+create policy propietario on public.app_state for update to authenticated using (public.is_owner()) with check (public.is_owner());
+
+create table public.events (id bigint generated always as identity primary key, created_at timestamptz not null default now(),
+  user_id uuid, actor text, kind text not null check (kind in ('cambio','error','acceso')), action text not null, target text, detail jsonb);
+create index events_fecha on public.events (created_at desc);
+alter table public.events enable row level security;
+revoke all on public.events from anon, authenticated;
+grant select on public.events to authenticated;
+create policy propietario on public.events for select to authenticated using (public.is_owner());
+
+-- Errores y accesos que informa la app (los cambios solo los registra la base de datos)
+create function public.log_event(p_kind text, p_action text, p_detail jsonb default '{}') returns void
+language plpgsql security definer set search_path = '' as $$
+declare d jsonb := coalesce(p_detail, '{}');
+begin
+  if p_kind not in ('error','acceso') then return; end if;
+  if (select count(*) from public.events where user_id is not distinct from auth.uid() and kind <> 'cambio' and created_at > now() - interval '10 minutes') >= 40 then return; end if;
+  if length(d::text) > 2000 then d := jsonb_build_object('recortado', left(d::text, 1500)); end if;
+  insert into public.events(user_id, actor, kind, action, detail)
+  values (auth.uid(), (select email from auth.users where id = auth.uid()), p_kind, left(p_action, 200), d);
+end $$;
+
+create function public.audit_change() returns trigger language plpgsql security definer set search_path = '' as $$
+declare o jsonb := '{}'; n jsonb := '{}'; r jsonb; uid uuid; d jsonb := '{}'; k text;
+begin
+  begin
+    if tg_op <> 'INSERT' then o := to_jsonb(old); end if;
+    if tg_op <> 'DELETE' then n := to_jsonb(new); end if;
+    r := case when tg_op = 'DELETE' then o else n end;
+    uid := case when tg_table_name = 'profiles' then (r->>'id')::uuid when tg_table_name = 'app_state' then null else (r->>'user_id')::uuid end;
+    if tg_op = 'UPDATE' then
+      for k in select jsonb_object_keys(n) loop
+        if n->k is distinct from o->k and k not in ('updated_at','body','exercises') then d := d || jsonb_build_object(k, jsonb_build_array(o->k, n->k)); end if;
+      end loop;
+      if n->'exercises' is distinct from o->'exercises' then d := d || jsonb_build_object('ejercicios', jsonb_build_array(jsonb_array_length(o->'exercises'), jsonb_array_length(n->'exercises'))); end if;
+      if d = '{}' then return null; end if;
+    end if;
+    if tg_table_name = 'routines' then d := d || jsonb_build_object('rutina', r->>'title'); end if;
+    insert into public.events(user_id, actor, kind, action, target, detail)
+    values (auth.uid(), coalesce((select email from auth.users where id = auth.uid()), 'sistema'), 'cambio',
+      tg_table_name || ':' || lower(tg_op),
+      coalesce((select email from public.profiles where id = uid), r->>'email'), d);
+  exception when others then raise warning 'audit: %', sqlerrm; -- el registro nunca bloquea la app
+  end;
+  return null;
+end $$;
+
+create function public.block_maintenance() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.uid() is not null and (select maintenance from public.app_state where id = 1) and not public.is_owner() then
+    raise exception 'La app está en mantenimiento';
+  end if;
+  return case when tg_op = 'DELETE' then old else new end;
+end $$;
+
+do $$ declare t text; begin
+  foreach t in array array['profiles','routines','workout_logs','messages'] loop
+    execute format('create trigger audit after insert or update or delete on public.%I for each row execute function public.audit_change()', t);
+    execute format('create trigger maintenance before insert or update or delete on public.%I for each row execute function public.block_maintenance()', t);
+  end loop;
+end $$;
+create trigger audit after update on public.app_state for each row execute function public.audit_change();
+
+create function public.owner_stats() returns jsonb language plpgsql security definer set search_path = '' as $$
+begin
+  if not public.is_owner() then raise exception 'Sin permiso'; end if;
+  return jsonb_build_object(
+    'usuarios', (select count(*) from public.profiles),
+    'errores', (select count(*) from public.events where kind = 'error' and created_at > now() - interval '24 hours'),
+    'cambios', (select count(*) from public.events where kind = 'cambio' and created_at > now() - interval '24 hours'),
+    'avisos', (select count(*) from public.push_subscriptions));
+end $$;
+
+create function public.backup_all() returns jsonb language plpgsql security definer set search_path = '' as $$
+begin
+  if not public.is_owner() then raise exception 'Sin permiso'; end if;
+  insert into public.events(user_id, actor, kind, action) values (auth.uid(), (select email from auth.users where id = auth.uid()), 'acceso', 'Descargó un respaldo');
+  return jsonb_build_object('fecha', now(),
+    'profiles', (select coalesce(jsonb_agg(t), '[]') from public.profiles t),
+    'routines', (select coalesce(jsonb_agg(t), '[]') from public.routines t),
+    'workout_logs', (select coalesce(jsonb_agg(t), '[]') from public.workout_logs t),
+    'messages', (select coalesce(jsonb_agg(t), '[]') from public.messages t),
+    'notifications', (select coalesce(jsonb_agg(t), '[]') from public.notifications t),
+    'events', (select coalesce(jsonb_agg(t), '[]') from (select * from public.events order by id desc limit 5000) t));
+end $$;
+
+revoke execute on function public.is_owner(), public.log_event(text,text,jsonb), public.audit_change(), public.block_maintenance(), public.owner_stats(), public.backup_all() from public, anon, authenticated;
+grant execute on function public.is_owner(), public.owner_stats(), public.backup_all() to authenticated;
+grant execute on function public.log_event(text,text,jsonb) to anon, authenticated;
+
+insert into public.app_owner(user_id) select id from auth.users where email = 'f.vasquez182007@gmail.com';

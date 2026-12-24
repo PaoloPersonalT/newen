@@ -185,10 +185,21 @@ header{border-bottom:1px solid var(--line);margin-bottom:16px}
 @media(max-width:640px){#admin{grid-template-columns:minmax(0,1fr);gap:12px}}
 :root:not([data-theme=cyber]):not([data-theme=coquette]) #client .top>div{background:linear-gradient(120deg,#2563eb,#0c1e4d)}
 #hi{font-size:clamp(28px,5vw,44px)}
+/* panel de control (propietario) */
+#owner{display:grid;grid-template-columns:190px minmax(0,1fr);gap:24px;align-items:start}
+#hiO{color:#fff;border-radius:18px;padding:28px 22px;font-size:clamp(28px,5vw,44px);text-transform:uppercase;background:linear-gradient(120deg,#0f172a,#7c2d12)}
+.side [data-o=oEst]::before{content:"⚙️"}.side [data-o=oCam]::before{content:"🧾"}.side [data-o=oErr]::before{content:"🚨"}.side [data-o=oRes]::before{content:"💾"}.side [data-o=oSal]::before{content:"↩️"}
+.interruptor{display:flex;align-items:center;gap:10px;font:700 18px Outfit,system-ui,sans-serif}.punto{width:14px;height:14px;border-radius:50%;background:var(--go)}.punto.off{background:#f59e0b}
+#mant{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:24px;text-align:center}#mant>div{max-width:420px}#mant .ico{font-size:64px}
+#mantAviso{background:#f59e0b;color:#1f1300;text-align:center;font-weight:700;padding:6px 12px}
+.fila details{margin-top:4px}.fila pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:var(--mute);margin:4px 0}
+@media(max-width:640px){#owner{grid-template-columns:minmax(0,1fr);gap:12px}}
 </style>
 </head>
 <body>
-<header style="flex-wrap:wrap"><b class="brand"><img src="icon.svg" alt="">Newen ka Kimün</b><div><button id="helpBtn" aria-label="Ayuda: cómo usar la app">?</button> <button id="theme">Cambiar tema</button> <button id="nBell" hidden aria-label="Activar notificaciones">🔔 Activar avisos</button> <button id="out" hidden>Cerrar sesión</button></div></header>
+<header style="flex-wrap:wrap"><b class="brand"><img src="icon.svg" alt="">Newen ka Kimün</b><div><button id="helpBtn" aria-label="Ayuda: cómo usar la app">?</button> <button id="theme">Cambiar tema</button> <button id="nBell" hidden aria-label="Activar notificaciones">🔔 Activar avisos</button> <button id="ownerBtn" hidden>🛠 Control</button> <button id="out" hidden>Cerrar sesión</button></div></header>
+<div id="mantAviso" hidden>Mantenimiento activo: solo tú puedes usar la app.</div>
+<div id="mant" hidden><div><div class="ico">🛠️</div><h2>En mantenimiento</h2><p id="mantMsg"></p><button type="button" id="mantRe" class="primary">Volver a intentar</button><p><button type="button" id="mantOwn" class="linkbtn">Acceso del propietario</button></p></div></div>
 <main>
 <section id="login" class="login">
  <div class="hero">
@@ -270,6 +281,17 @@ header{border-bottom:1px solid var(--line);margin-bottom:16px}
 <div class="panel card ed"><h3>Datos</h3><button type="button" id="aReload">Actualizar información</button></div></div>
 </div>
 </section>
+<section id="owner" hidden>
+<div class="side" role="tablist" id="oTabs"><button type="button" role="tab" data-o="oEst" aria-selected="true">Estado</button><button type="button" role="tab" data-o="oCam" aria-selected="false">Actividad</button><button type="button" role="tab" data-o="oErr" aria-selected="false">Errores</button><button type="button" role="tab" data-o="oRes" aria-selected="false">Respaldo</button><button type="button" data-o="oSal">Volver</button></div>
+<div>
+<h2 id="hiO">Estado</h2>
+<p id="oMsg" role="status"></p>
+<div id="oEst"><div class="stats" id="oStats"></div><div class="panel card ed"><div class="interruptor"><span class="punto" id="oPunto"></span><span id="oModo"></span></div><label for="oTexto">Mensaje que verán los usuarios</label><textarea id="oTexto" class="f" rows="2" maxlength="300" placeholder="Ej: Volvemos a las 18:00"></textarea><button type="button" id="oBtn" class="primary"></button></div></div>
+<div id="oCam" hidden><div class="find"><input type="text" id="oBusca" class="f" placeholder="Buscar por correo o rutina" aria-label="Buscar en la actividad"><select id="oTipo" class="f" aria-label="Tipo de evento"><option value="">Todo</option><option value="cambio">Cambios</option><option value="acceso">Accesos</option></select></div><div class="panel card" id="oLista"></div></div>
+<div id="oErr" hidden><div class="panel card" id="oErrores"></div></div>
+<div id="oRes" hidden><div class="panel card ed"><h3>Respaldo</h3><small>Descarga usuarios, rutinas, sesiones, mensajes, avisos y el registro de eventos en un archivo. No incluye contraseñas ni los videos. Tiene datos personales: guárdalo en un lugar seguro.</small><button type="button" id="oBackup" class="primary">Descargar respaldo</button></div></div>
+</div>
+</section>
 </main>
 <dialog id="aRut" aria-labelledby="aRutT"><div class="dhead"><h3 id="aRutT"></h3><button type="button" id="aRutX">Cerrar</button></div><div id="adminEd"></div></dialog>
 <dialog id="reset" aria-labelledby="resetT"><form id="resetF" class="ed"><h3 id="resetT">Crea tu nueva contraseña</h3><input type="password" id="np" class="f" placeholder="Nueva contraseña (mínimo 8)" aria-label="Nueva contraseña" autocomplete="new-password"><input type="password" id="np2" class="f" placeholder="Repite la contraseña" aria-label="Repite la contraseña" autocomplete="new-password"><p class="err" id="npMsg" role="alert"></p><button class="primary">Guardar contraseña</button></form></dialog>
@@ -295,7 +317,13 @@ $('see').onclick=()=>{const h=$('pw').type==='password';$('pw').type=h?'text':'p
 let me=null,savedToday=false;
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const el=(tag,t,cls)=>{const e=document.createElement(tag);if(t!=null)e.textContent=t;if(cls)e.className=cls;return e};
-const q=async p=>{const {data,error}=await p;if(error){alert(error.message);throw error}return data};
+const equipo=()=>{const u=navigator.userAgent;return (/iPhone|iPad/.test(u)?'iPhone/iPad':/Android/.test(u)?'Android':/Windows/.test(u)?'Windows':/Mac/.test(u)?'Mac':'Otro')+' · '+(/Edg\//.test(u)?'Edge':/Chrome\//.test(u)?'Chrome':/Firefox\//.test(u)?'Firefox':/Safari\//.test(u)?'Safari':'navegador')};
+const pantalla=()=>{const v=[...document.querySelectorAll('main>section')].find(x=>!x.hidden);if(!v)return 'inicio';const t=v.querySelector('[aria-selected=true],[aria-pressed=true]');return v.id+(t?' › '+t.textContent:'')};
+function reg(tipo,accion,detalle={}){try{sb?.rpc('log_event',{p_kind:tipo,p_action:accion,p_detail:{...detalle,pantalla:pantalla(),equipo:equipo()}}).then(()=>{},()=>{})}catch(e){}}
+const fallo=(accion,e)=>reg('error',accion,{mensaje:String(e?.message||e).slice(0,500),codigo:e?.code||e?.statusCode||''});
+addEventListener('error',e=>{if(e.message)fallo('Error en la app',{message:e.message+' (línea '+e.lineno+')'})});
+addEventListener('unhandledrejection',e=>{if(!e.reason?.registrado)fallo('Error en la app',e.reason)});
+const q=async p=>{const {data,error}=await p;if(error){fallo('Falló una operación',error);error.registrado=true;alert(error.message);throw error}return data};
 const fecha=d=>new Date(d).toLocaleDateString('es-CL');
 const vencido=u=>!u.is_free&&!(new Date(u.plan_until)>new Date());
 const roles={user:'client',coach:'coach',admin:'admin'};
@@ -306,14 +334,16 @@ $('f').onsubmit=async e=>{e.preventDefault();
  $('go').disabled=true;
  const {data,error}=up?await sb.auth.signUp({email,password,options:{data:{full_name:name},emailRedirectTo:location.href.split('#')[0]}}):await sb.auth.signInWithPassword({email,password});
  $('go').disabled=false;
- if(error){$('err').textContent=error.message;return}
+ if(error){reg('acceso',up?'Falló un registro':'Falló un inicio de sesión',{correo:email,mensaje:error.message});$('err').textContent=error.message;return}
  $('pw').value='';
  if(!data.session){$('err').textContent='Revisa tu correo para confirmar la cuenta.';return}
- enter(data.session.user.id,true)};
+ reg('acceso',up?'Cuenta nueva':'Inició sesión');enter(data.session.user.id,true)};
 async function enter(uid,hola){
  me=await q(sb.from('profiles').select('*').eq('id',uid).single());
  if(me.role==='user'&&vencido(me)){await sb.auth.signOut();$('err').textContent='Tu plan venció. Paga la renovación a tu entrenador para volver a entrar.';return}
  pintarBoton(false);if(pushOk()&&Notification.permission==='granted')suscribir().catch(()=>{});
+ try{const r=await sb.rpc('is_owner');esDueno=r.data===true}catch(e){}
+ $('ownerBtn').hidden=!esDueno;pintarMant();
  const n=me.full_name||me.email;greet('Hola, '+n);show(roles[me.role]);
  if(me.role==='admin')return loadAdmin();
  if(me.role==='coach')return loadCoach();
@@ -398,7 +428,7 @@ $('save').onclick=async()=>{const say=t=>$('vmsg').textContent=t;
   await q(sb.storage.from('videos').upload(path,f));
   await q(sb.from('workout_logs').insert({user_id:me.id,video_url:path,summary:`${$('routine').dataset.title}: ${done()} de ${total} series${summary()}`}));
   $('vfile').value='';say('');$('done').textContent='Sesión guardada. Revísala en Historial.';loadClient()}
- catch(e){say('No se pudo guardar. Intenta de nuevo.')}finally{$('save').disabled=false}};
+ catch(e){fallo('Falló al guardar la sesión o subir el video',e);say('No se pudo guardar. Intenta de nuevo.')}finally{$('save').disabled=false}};
 let uRuts=[],uLogs=[],uNuevos=0,saludo='Inicio';
 function irU(v){document.querySelectorAll('#client nav button').forEach(x=>{const on=x.dataset.v===v;x.setAttribute('aria-pressed',on);$(x.dataset.v).hidden=!on;if(on)$('hi').textContent=v==='vHoy'?saludo:x.textContent});$('day').hidden=v!=='vHoy';scrollTo(0,0)}
 $('client').addEventListener('click',e=>{const b=e.target.closest('nav button,#uStats button');if(b)irU(b.dataset.v)});
@@ -556,7 +586,7 @@ const activar=async say=>{
  if(!pushOk())return say('Para activarlas en iPhone, primero instala la app: compartir > Agregar a inicio, y ábrela desde el ícono.');
  try{if(await Notification.requestPermission()!=='granted')return say('No diste permiso. Puedes cambiarlo en los ajustes del navegador para este sitio.');
   say('Activando…');await suscribir();say('Listo. Este dispositivo recibirá los avisos.')}
- catch(e){say('No se pudieron activar en este dispositivo. Intenta de nuevo.')}};
+ catch(e){fallo('Falló al activar avisos',e);say('No se pudieron activar en este dispositivo. Intenta de nuevo.')}};
 $('nOn').onclick=()=>activar(t=>$('nMsg').textContent=t);
 $('nBell').onclick=()=>activar(t=>{if(t!=='Activando…')alert(t)});
 async function loadNews(){if(!me||me.role!=='user')return;
@@ -665,6 +695,41 @@ $('resetF').onsubmit=async e=>{e.preventDefault();const p=$('np').value,say=t=>$
  $('reset').close();history.replaceState(null,'',location.pathname);alert('Contraseña actualizada.');enter(data.user.id)};
 $('reset').addEventListener('cancel',async e=>{e.preventDefault();await sb.auth.signOut();location.replace(location.pathname)});
 if(/error_(code|description)=/.test(enlace))$('err').textContent='El enlace venció o ya se usó. Pide uno nuevo.';
+// mantenimiento
+let esDueno=false,mant={maintenance:false,message:''},entrarDueno=false,eventos=[];
+function pintarMant(){const on=!!mant.maintenance;$('mant').hidden=!on||esDueno||(entrarDueno&&!me);$('mantAviso').hidden=!(on&&esDueno);$('mantMsg').textContent=mant.message||'Estamos haciendo mejoras. Vuelve en un rato.';$('mantOwn').textContent=me?'Cerrar sesión':'Acceso del propietario'}
+async function verEstado(){try{const {data}=await sb.from('app_state').select('*').eq('id',1).single();if(data){mant=data;pintarMant()}}catch(e){}}
+$('mantRe').onclick=verEstado;
+$('mantOwn').onclick=()=>{if(me)return $('out').click();entrarDueno=true;pintarMant()};
+verEstado();setInterval(verEstado,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verEstado()});
+
+// panel de control
+function causa(m=''){const c=[[/mantenimiento/i,'La app estaba en mantenimiento.'],[/row-level security|permission denied|sin permiso|solo un admin|42501/i,'No tenía permiso: rol incorrecto o plan vencido.'],[/failed to fetch|networkerror|load failed/i,'Sin internet o conexión inestable.'],[/invalid login/i,'Correo o contraseña incorrectos.'],[/already registered/i,'Ese correo ya tiene cuenta.'],[/not confirmed/i,'No ha confirmado su correo.'],[/jwt|refresh token|session/i,'La sesión venció: debe volver a entrar.'],[/too large|maximum allowed size|payload/i,'El archivo es demasiado grande.'],[/rate limit|too many|security purposes/i,'Demasiados intentos seguidos.'],[/password/i,'La contraseña no cumple los requisitos.']].find(x=>x[0].test(m));return c?c[1]:'Causa no identificada: revisa el detalle técnico.'}
+const cosas={profiles:'usuario',routines:'rutina',workout_logs:'sesión',messages:'mensaje',app_state:'mantenimiento'};
+const campos={role:'rol',coach_id:'coach',plan_until:'plan hasta',is_free:'acceso libre',full_name:'nombre',email:'correo',days:'días',title:'nombre de rutina',ejercicios:'n.º de ejercicios',read_at:'leído',maintenance:'mantenimiento',message:'aviso',rutina:'rutina'};
+function titulo(e){if(e.kind!=='cambio')return e.action;const [t,op]=e.action.split(':');if(t==='app_state')return 'Cambió el modo mantenimiento';return ({insert:'Creó',update:'Modificó',delete:'Eliminó'}[op]||op)+' '+(cosas[t]||t)}
+const valor=(k,v)=>v===null||v===''?'(vacío)':k==='coach_id'?'asignado':k==='read_at'?'sí':k==='plan_until'?fecha(v):k==='days'?(v.map(n=>DIAS[n-1]).join(' ')||'ninguno'):v===true?'sí':v===false?'no':String(v);
+const resumen=d=>Object.entries(d||{}).map(([k,v])=>(campos[k]||k)+': '+(Array.isArray(v)&&k!=='days'&&v.length===2?valor(k,v[0])+' → '+valor(k,v[1]):Array.isArray(v)&&Array.isArray(v[0])?valor(k,v[0])+' → '+valor(k,v[1]):valor(k,v))).join(' · ');
+function filaEvento(e){const d=el('div',null,'fila'),m=el('div');m.append(el('b',titulo(e)+(e.target&&e.target!==e.actor?' de '+e.target:'')),el('small',(e.actor||e.detail?.correo||'sin sesión')+' · '+new Date(e.created_at).toLocaleString('es-CL')));
+  if(e.kind==='error'){m.append(el('small','Por qué: '+causa(e.detail?.mensaje)));const x=el('details');x.append(el('summary','Detalle técnico'),el('pre',Object.entries(e.detail||{}).map(([k,v])=>k+': '+v).join('\n')));m.append(x)}
+  else{const t=e.kind==='cambio'?resumen(e.detail):[e.detail?.correo,e.detail?.mensaje&&causa(e.detail.mensaje),e.detail?.equipo].filter(Boolean).join(' · ');if(t)m.append(el('small',t))}
+  d.append(el('span',e.kind==='error'?'!':e.kind==='acceso'?'→':'✎','ava'),m);return d}
+function drawEventos(){const t=limpio($('oBusca').value),k=$('oTipo').value;
+ const a=eventos.filter(e=>e.kind!=='error'&&(!k||e.kind===k)&&limpio([e.actor,e.target,e.detail?.rutina,e.detail?.correo,titulo(e)].join(' ')).includes(t));
+ $('oLista').replaceChildren(...a.map(filaEvento));if(!a.length)$('oLista').textContent='Sin eventos todavía.';
+ const er=eventos.filter(e=>e.kind==='error');$('oErrores').replaceChildren(...er.map(filaEvento));if(!er.length)$('oErrores').textContent='Sin errores registrados.'}
+async function loadOwner(){const [st,ev]=await Promise.all([q(sb.rpc('owner_stats')),q(sb.from('events').select('*').order('id',{ascending:false}).limit(300))]);eventos=ev;await verEstado();
+ $('oStats').replaceChildren(...[['Usuarios',st.usuarios],['Cambios 24 h',st.cambios],['Errores 24 h',st.errores],['Con avisos',st.avisos]].map(([t,n])=>{const b=el('button',t);b.type='button';b.append(el('span',n,'num'));return b}));
+ const on=mant.maintenance;$('oModo').textContent=on?'En mantenimiento':'App funcionando';$('oPunto').className='punto'+(on?' off':'');$('oBtn').textContent=on?'Quitar mantenimiento':'Poner en mantenimiento';$('oTexto').value=mant.message||'';drawEventos()}
+$('oBusca').oninput=$('oTipo').onchange=drawEventos;
+$('oTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.o;$('oMsg').textContent='';
+ if(id==='oSal'){$('owner').hidden=true;$(roles[me.role]).hidden=false;return}
+ document.querySelectorAll('#oTabs [role=tab]').forEach(x=>{const on=x===b;x.setAttribute('aria-selected',on);$(x.dataset.o).hidden=!on});$('hiO').textContent=b.textContent;loadOwner()};
+$('ownerBtn').onclick=()=>{$(roles[me.role]).hidden=true;$('owner').hidden=false;scrollTo(0,0);loadOwner()};
+$('oBtn').onclick=async()=>{const on=!mant.maintenance;if(on&&!confirm('Nadie más podrá usar la app hasta que lo quites. ¿Seguir?'))return;
+ await q(sb.from('app_state').update({maintenance:on,message:$('oTexto').value.trim(),updated_at:new Date().toISOString()}).eq('id',1));await loadOwner();$('oMsg').textContent=on?'Mantenimiento activado.':'La app volvió a funcionar.'};
+$('oBackup').onclick=async()=>{const datos=await q(sb.rpc('backup_all')),a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(datos,null,1)],{type:'application/json'}));a.download='respaldo_newen_'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);$('oMsg').textContent='Respaldo descargado.'};
+
 sb?.auth.getSession().then(({data})=>{if(!data.session){if(recuperando)$('err').textContent='El enlace venció o ya se usó. Pide uno nuevo.';return}if(recuperando)$('reset').showModal();else enter(data.session.user.id)});
 </script>
 </body>
