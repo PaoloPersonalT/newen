@@ -52,21 +52,21 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--go)}
 h2{font-size:38px}
 .hero{background:radial-gradient(circle at 85% 10%,#a3e63566,transparent 45%),linear-gradient(150deg,#064e3b,#022c22 60%,#0f172a);min-height:420px}.hero h1{font-size:clamp(52px,8vw,84px);text-transform:uppercase}.hero path{stroke:#bef264;stroke-width:5;filter:drop-shadow(0 0 8px #a3e635)}
 .primary{background:linear-gradient(90deg,#34d399,#bef264);border-color:transparent;color:#04251b}header b{font-size:32px}header b::before{content:"⚡ "}
-#client .top>div,#hiC{color:#fff;border-radius:18px;padding:28px 22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 80'%3E%3Cpath d='M0 48H80L96 48 108 20 124 70 140 8 154 48H320' fill='none' stroke='%23bef264' stroke-opacity='.55' stroke-width='3'/%3E%3C/svg%3E") right center/70% no-repeat,linear-gradient(120deg,#065f46,#022c22)}
-#client .top>div{flex:1}#client .top small{color:#d9f99d;text-transform:capitalize}#hi,#hiC{font-size:clamp(38px,7vw,58px);text-transform:uppercase}
-#hiC{background-color:#1e1b4b;background-image:linear-gradient(120deg,#4338ca99,#0f172a99)}
+#client .top>div,#hiC,#hiA{color:#fff;border-radius:18px;padding:28px 22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 80'%3E%3Cpath d='M0 48H80L96 48 108 20 124 70 140 8 154 48H320' fill='none' stroke='%23bef264' stroke-opacity='.55' stroke-width='3'/%3E%3C/svg%3E") right center/70% no-repeat,linear-gradient(120deg,#065f46,#022c22)}
+#client .top>div{flex:1}#client .top small{color:#d9f99d;text-transform:capitalize}#hi,#hiC,#hiA{font-size:clamp(38px,7vw,58px);text-transform:uppercase}
+#hiC,#hiA{background-color:#1e1b4b;background-image:linear-gradient(120deg,#4338ca99,#0f172a99)}
 .stats button{color:#fff;border:0;border-radius:16px;background:linear-gradient(140deg,#047857,#064e3b)}.stats button:nth-child(2){background:linear-gradient(140deg,#4f46e5,#312e81)}.stats button:nth-child(3){background:linear-gradient(140deg,#c2410c,#7c2d12)}.stats button:nth-child(4){background:linear-gradient(140deg,#be185d,#831843)}.stats .num{font-size:54px}
 .panel{box-shadow:0 8px 24px #02201714}.panel h3{border-left:5px solid var(--go);padding-left:10px}
 .hero{background:radial-gradient(circle at 85% 8%,#38bdf8aa,transparent 45%),radial-gradient(circle at 10% 95%,#a3e63544,transparent 40%),linear-gradient(150deg,#1d4ed8,#0c2a6b 55%,#022c22)}
 body{background:linear-gradient(180deg,#2563eb26,transparent 420px) no-repeat var(--bg)}header b{color:#2563eb}
 .primary{background:linear-gradient(90deg,#38bdf8,#34d399,#bef264)}
 #client .top>div{background-color:#1d4ed8;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 80'%3E%3Cpath d='M0 48H80L96 48 108 20 124 70 140 8 154 48H320' fill='none' stroke='%2367e8f9' stroke-opacity='.7' stroke-width='3'/%3E%3C/svg%3E"),linear-gradient(120deg,#1d4ed8,#065f46)}
-#hiC{background-image:linear-gradient(120deg,#2563eb,#0c1e4d)}.stats button:nth-child(2){background:linear-gradient(140deg,#2563eb,#1e3a8a)}
-.panel{border-top:3px solid #3b82f6}.tabs [aria-selected=true],nav [aria-pressed=true]{border-color:#3b82f6}.side [aria-pressed=true]{background:#3b82f62e;border-color:#3b82f6}progress{accent-color:#3b82f6}
+#hiC,#hiA{background-image:linear-gradient(120deg,#2563eb,#0c1e4d)}.stats button:nth-child(2){background:linear-gradient(140deg,#2563eb,#1e3a8a)}
+.panel{border-top:3px solid #3b82f6}.tabs [aria-selected=true],nav [aria-pressed=true]{border-color:#3b82f6}.side :is([aria-pressed=true],[aria-selected=true]){background:#3b82f62e;border-color:#3b82f6}progress{accent-color:#3b82f6}
 :root[data-theme=cyber]{--bg:#0a1424;--card:#131d35;--ink:#eef6ff;--mute:#94a8c6;--line:#1f5f80;--go:#22d3ee;--bad:#ff8a7a;color-scheme:dark}
 :root[data-theme=coquette]{--bg:#ffe8ef;--card:#fff;--ink:#4a1630;--mute:#86486a;--line:#f5b8d0;--go:#db2777;--bad:#b42318;color-scheme:light}
-[data-theme=cyber] :is(.hero,#client .top>div,#hiC,.stats button){background:linear-gradient(140deg,#13294a,#0b1730);border:1px solid #22d3ee;box-shadow:0 0 18px #22d3ee40}[data-theme=cyber] .primary{background:linear-gradient(90deg,#22d3ee,#818cf8)}[data-theme=cyber] header b{color:#22d3ee}[data-theme=cyber] .panel{border-color:#1f5f80}
-[data-theme=coquette] :is(.hero,#client .top>div,#hiC,.stats button){background:linear-gradient(140deg,#be185d,#db2777);color:#fff}[data-theme=coquette] #client .top small{color:#ffe4ef}[data-theme=coquette] .primary{background:#be185d;color:#fff}[data-theme=coquette] header b{color:#be185d}[data-theme=coquette] header b::before{content:"🎀 "}[data-theme=coquette] .panel{border-top-color:#ec4899}[data-theme=coquette] :is(.tabs [aria-selected=true],nav [aria-pressed=true],.side [aria-pressed=true]){border-color:#db2777}[data-theme=coquette] .hero path{stroke:#ffd1e3;filter:none}
+[data-theme=cyber] :is(.hero,#client .top>div,#hiC,#hiA,.stats button){background:linear-gradient(140deg,#13294a,#0b1730);border:1px solid #22d3ee;box-shadow:0 0 18px #22d3ee40}[data-theme=cyber] .primary{background:linear-gradient(90deg,#22d3ee,#818cf8)}[data-theme=cyber] header b{color:#22d3ee}[data-theme=cyber] .panel{border-color:#1f5f80}
+[data-theme=coquette] :is(.hero,#client .top>div,#hiC,#hiA,.stats button){background:linear-gradient(140deg,#be185d,#db2777);color:#fff}[data-theme=coquette] #client .top small{color:#ffe4ef}[data-theme=coquette] .primary{background:#be185d;color:#fff}[data-theme=coquette] header b{color:#be185d}[data-theme=coquette] header b::before{content:"🎀 "}[data-theme=coquette] .panel{border-top-color:#ec4899}[data-theme=coquette] :is(.tabs [aria-selected=true],nav [aria-pressed=true],.side :is([aria-pressed=true],[aria-selected=true])){border-color:#db2777}[data-theme=coquette] .hero path{stroke:#ffd1e3;filter:none}
 [hidden]{display:none!important}
 .ahead{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin:6px 0 10px}.ahead h2{font-size:28px}.ahead small{font-size:14px}
 .atabs{flex-wrap:wrap;gap:4px 18px}.atabs button{white-space:nowrap}
@@ -77,7 +77,7 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:500;margin:14px 0 4px;pa
 .roles{display:flex;gap:8px}.roles label{flex:1;display:flex;gap:10px;align-items:center;margin:0;padding:12px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
 .roles label:has(:checked){border-color:var(--go);background:#10b9811f}.roles input{accent-color:var(--go)}
 .set select{min-width:0;padding:9px 4px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:inherit;font:14px Figtree,sans-serif}.ss{border-left:6px solid var(--go)}.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.acts [aria-pressed=true]{background:var(--go);color:#04251b}
-#coach{display:grid;grid-template-columns:170px minmax(0,1fr);gap:24px;align-items:start}.side{display:flex;flex-direction:column;gap:4px}.side button{text-align:left;border-color:transparent;background:none}.side [aria-pressed=true]{background:#10b98124;border-color:var(--go)}
+#coach{display:grid;grid-template-columns:170px minmax(0,1fr);gap:24px;align-items:start}.side{display:flex;flex-direction:column;gap:4px}.side button{text-align:left;border-color:transparent;background:none}.side :is([aria-pressed=true],[aria-selected=true]){background:#10b98124;border-color:var(--go)}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:16px}.stats button{text-align:left;padding:14px 16px}.stats .num{display:block;font-size:40px}
 .chart{width:100%;height:auto;overflow:visible}.find{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.find input{min-width:0;flex:1}
 @media(max-width:640px){#coach{grid-template-columns:minmax(0,1fr)}.side{flex-direction:row;overflow-x:auto}.side button{white-space:nowrap}}
@@ -167,8 +167,24 @@ header{border-bottom:1px solid var(--line);margin-bottom:16px}
 .cli summary{list-style:none;display:flex;align-items:center;gap:12px;cursor:pointer}.cli summary::-webkit-details-marker{display:none}.cli summary>div{flex:1;min-width:0;overflow-wrap:anywhere}.cli summary small{display:block}.cli summary::after{content:"›";font-size:24px;color:var(--mute)}.cli[open] summary::after{transform:rotate(90deg)}
 .cli h4{margin:18px 0 6px;font:700 15px Outfit,system-ui,sans-serif;border-top:1px solid var(--line);padding-top:12px}.cli p{margin:6px 0}.cli>button{margin:4px 6px 0 0}
 @media(max-width:640px){#coach{grid-template-columns:minmax(0,1fr);gap:12px}.side{position:static;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible}.side button{flex-direction:column;gap:2px;font-size:13px;padding:8px 2px;justify-content:center}}
-#hiC{background-size:100% 100%;font-size:clamp(28px,5vw,44px)}
+#hiC,#hiA{background-size:100% 100%;font-size:clamp(28px,5vw,44px)}
 @media(max-width:480px){.semana{gap:3px}.semana .dia{padding:8px 0;min-width:0}.dia span{font-size:9px;letter-spacing:-.02em}.semana~* {min-width:0}}
+/* mismo orden para cliente y administrador */
+#admin{display:grid;grid-template-columns:190px minmax(0,1fr);gap:24px;align-items:start}
+#hiA{color:#fff;border-radius:18px;padding:28px 22px}#aMsg:empty{display:none}
+.side [data-a=aRes]::before{content:"🏠"}.side [data-a=aUsr]::before{content:"👥"}.side [data-a=aEq]::before{content:"🤝"}.side [data-a=aAct]::before{content:"📈"}.side [data-a=aTool]::before{content:"🧰"}
+#client nav button::before{display:block;font-size:19px}
+#client nav [data-v=vHoy]::before{content:"🏠"}#client nav [data-v=vRut]::before{content:"🏋️"}#client nav [data-v=vHist]::before{content:"📈"}#client nav [data-v=vVid]::before{content:"🎥"}#client nav [data-v=vCon]::before{content:"💡"}
+#client nav button{padding:8px 2px;font-size:12px;font-weight:600}
+.cli summary .tag{margin:4px 4px 0 0}
+@media(min-width:641px){
+ #client{display:grid;grid-template-columns:190px minmax(0,1fr);gap:24px;align-items:start;padding-bottom:0}
+ #client nav{position:sticky;top:12px;flex-direction:column;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px}
+ #client nav button{display:flex;align-items:center;gap:10px;text-align:left;font-size:16px;padding:10px 14px;border:1px solid transparent;border-radius:10px}
+ #client nav [aria-pressed=true]{background:#3b82f62e;border-color:#3b82f6}}
+@media(max-width:640px){#admin{grid-template-columns:minmax(0,1fr);gap:12px}}
+:root:not([data-theme=cyber]):not([data-theme=coquette]) #client .top>div{background:linear-gradient(120deg,#2563eb,#0c1e4d)}
+#hi{font-size:clamp(28px,5vw,44px)}
 </style>
 </head>
 <body>
@@ -212,29 +228,38 @@ header{border-bottom:1px solid var(--line);margin-bottom:16px}
 </section>
 
 <section id="client" hidden>
+ <nav aria-label="Secciones"><button data-v="vHoy" aria-pressed="true">Inicio</button><button data-v="vRut" aria-pressed="false">Rutina</button><button data-v="vHist" aria-pressed="false">Historial</button><button data-v="vVid" aria-pressed="false">Videos</button><button data-v="vCon" aria-pressed="false">Consejos</button></nav>
+ <div>
  <div class="top"><div><h2 id="hi">Tu rutina de hoy</h2><small id="day"></small></div></div>
  <div id="vHoy">
+  <div class="stats" id="uStats"></div>
   <div class="panel card"><h3>Tu semana</h3><div id="semana" class="semana"></div></div>
+  <div class="panel card"><h3>Hoy te toca</h3><div id="hoyU"></div></div>
   <div class="panel card"><div class="top"><h3>Novedades</h3><span id="nCount" class="tag warn" hidden></span></div><div id="novedades"></div><div class="acts"><button type="button" id="nOn" class="primary">Activar notificaciones</button><button type="button" id="nRead" hidden>Actualizar y marcar como leído</button></div><p><small id="nMsg" role="status"></small></p></div>
   <div class="panel card"><h3>Mensajes de tu entrenador</h3><div id="recados"></div></div>
-  <div class="panel card"><h3>Consejo del día</h3><p id="frase"></p><button type="button" id="otra">Ver otro consejo</button></div>
-  <div class="panel card"><h3>Calentamiento y precauciones</h3><ul><li>Calentamiento (10 min): movilidad suave de tobillo, cadera, columna torácica y hombros.</li><li>Caminata inclinada en trotadora (15 a 20 min): 8 a 12 % a ritmo conversacional.</li><li>Estiramientos (5 min): gemelos, cuádriceps, isquiotibiales y pecho.</li><li>Precauciones: calzado firme para el tobillo, vigila tu frecuencia cardíaca y detente ante mareo o dolor agudo.</li></ul></div>
-  <p><small id="done" role="status"></small></p><progress id="bar" value="0" aria-label="Avance de la rutina"></progress>
-  <div class="panel card"><h3>Tu rutina</h3><details><summary>Elegir, crear o editar rutina</summary><div id="myEd"></div></details></div>
-  <div id="routine"></div>
-  <div class="panel card"><h3>Recordatorios</h3><div class="find"><select id="every" aria-label="Frecuencia" style="font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px"><option value="30">Cada 30 minutos</option><option value="60" selected>Cada hora</option><option value="120">Cada 2 horas</option></select><button type="button" id="rem">Activar</button></div><p id="note" role="status"></p></div>
-  <div class="panel card"><h3>Video de la sesión (obligatorio)</h3><label for="vfile">Graba o elige un video de tu técnica</label><input type="file" id="vfile" accept="video/*" style="max-width:100%"><p class="err" id="vmsg" role="status"></p></div>
-  <button class="primary wide" id="save">Guardar sesión</button>
   <div class="panel card"><h3>¿Necesitas ayuda?</h3><div class="find"><input type="text" id="msg" placeholder="Ej: me molesta la rodilla" aria-label="Mensaje para tu entrenador"><button id="ask">Pedir ayuda</button></div><small id="sent" role="status"></small></div>
  </div>
+ <div id="vRut" hidden>
+  <div class="panel card"><h3>Tu rutina</h3><details><summary>Elegir, crear o editar rutina</summary><div id="myEd"></div></details></div>
+  <div id="routine"></div>
+  <p><small id="done" role="status"></small></p><progress id="bar" value="0" aria-label="Avance de la rutina"></progress>
+  <div class="panel card"><h3>Video de la sesión (obligatorio)</h3><label for="vfile">Graba o elige un video de tu técnica</label><input type="file" id="vfile" accept="video/*" style="max-width:100%"><p class="err" id="vmsg" role="status"></p></div>
+  <button class="primary wide" id="save">Guardar sesión</button>
+ </div>
  <div id="vHist" hidden><div class="panel card" id="hist">Aún no hay sesiones. Guarda la de hoy y aparecerá aquí.</div></div>
- <div id="vVid" hidden><div class="panel" id="vids"></div></div>
- <nav aria-label="Secciones"><button data-v="vHoy" aria-pressed="true">Hoy</button><button data-v="vHist" aria-pressed="false">Historial</button><button data-v="vVid" aria-pressed="false">Videos</button></nav>
+ <div id="vVid" hidden><div class="panel card" id="vids"></div></div>
+ <div id="vCon" hidden>
+  <div class="panel card"><h3>Consejo del día</h3><p id="frase"></p><button type="button" id="otra">Ver otro consejo</button></div>
+  <div class="panel card"><h3>Calentamiento y precauciones</h3><ul><li>Calentamiento (10 min): movilidad suave de tobillo, cadera, columna torácica y hombros.</li><li>Caminata inclinada en trotadora (15 a 20 min): 8 a 12 % a ritmo conversacional.</li><li>Estiramientos (5 min): gemelos, cuádriceps, isquiotibiales y pecho.</li><li>Precauciones: calzado firme para el tobillo, vigila tu frecuencia cardíaca y detente ante mareo o dolor agudo.</li></ul></div>
+  <div class="panel card"><h3>Recordatorios</h3><div class="find"><select id="every" aria-label="Frecuencia" style="font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px"><option value="30">Cada 30 minutos</option><option value="60" selected>Cada hora</option><option value="120">Cada 2 horas</option></select><button type="button" id="rem">Activar</button></div><p id="note" role="status"></p></div>
+ </div>
+ </div>
 </section>
 
 <section id="admin" hidden>
-<div class="ahead"><h2>Administración</h2><small>Panel de gestión</small></div>
-<div class="tabs atabs" role="tablist" id="aTabs"><button type="button" role="tab" data-a="aRes" aria-selected="true">Resumen</button><button type="button" role="tab" data-a="aUsr" aria-selected="false">Usuarios</button><button type="button" role="tab" data-a="aEq" aria-selected="false">Equipo</button><button type="button" role="tab" data-a="aAct" aria-selected="false">Actividad</button><button type="button" role="tab" data-a="aTool" aria-selected="false">Herramientas</button></div>
+<div class="side" role="tablist" id="aTabs"><button type="button" role="tab" data-a="aRes" aria-selected="true">Resumen</button><button type="button" role="tab" data-a="aUsr" aria-selected="false">Usuarios</button><button type="button" role="tab" data-a="aEq" aria-selected="false">Equipo</button><button type="button" role="tab" data-a="aAct" aria-selected="false">Actividad</button><button type="button" role="tab" data-a="aTool" aria-selected="false">Herramientas</button></div>
+<div>
+<h2 id="hiA">Resumen</h2>
 <p id="aMsg" role="status"></p>
 <div id="aRes"><div class="stats" id="aStats"></div><div class="panel card"><h3>Pendientes</h3><div id="aPend"></div></div></div>
 <div id="aUsr" hidden><div class="find"><input type="text" id="qa" class="f" placeholder="Buscar por nombre o correo" aria-label="Buscar usuario"><select id="fRole" class="f" aria-label="Filtrar por rol"><option value="">Todos los roles</option><option value="user">Clientes</option><option value="coach">Coaches</option><option value="admin">Administradores</option></select><select id="fState" class="f" aria-label="Filtrar por estado"><option value="">Todos los estados</option><option value="nocoach">Sin coach</option><option value="soon">Por vencer (7 días)</option><option value="expired">Vencidos</option><option value="free">Acceso libre</option></select></div><p><small id="aCount"></small></p><div id="users"></div></div>
@@ -243,6 +268,7 @@ header{border-bottom:1px solid var(--line);margin-bottom:16px}
 <div id="aTool" hidden><form class="panel card ed" id="aviso"><h3>Aviso a clientes</h3><select id="avTo" aria-label="Destinatarios"></select><textarea id="avText" class="f" rows="3" maxlength="1000" aria-label="Texto del aviso" placeholder="Ej: El lunes no habrá clases presenciales"></textarea><button class="primary">Enviar aviso</button></form>
 <div class="panel card ed"><h3>Exportar datos</h3><small>Archivos CSV que abren en Excel. Contienen datos personales: compártelos con cuidado.</small><button type="button" id="csvU">Descargar usuarios</button><button type="button" id="csvL">Descargar sesiones recientes</button></div>
 <div class="panel card ed"><h3>Datos</h3><button type="button" id="aReload">Actualizar información</button></div></div>
+</div>
 </section>
 </main>
 <dialog id="aRut" aria-labelledby="aRutT"><div class="dhead"><h3 id="aRutT"></h3><button type="button" id="aRutX">Cerrar</button></div><div id="adminEd"></div></dialog>
@@ -258,7 +284,7 @@ const enlace=location.hash,recuperando=/type=recovery/.test(enlace);
 const sb=/^https?:/.test(SUPABASE_URL)?supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
 const $=id=>document.getElementById(id);
 const guias={admin:['Resumen: cifras y pendientes.','Usuarios: busca, filtra y edita rol, coach y plan.','Equipo: asigna clientes a cada coach.','Actividad: consultas, sesiones y videos.','Herramientas: avisos y descarga de datos.'],login:['Si es tu primera vez, toca “Registrarse”.','Escribe tu nombre. El administrador asigna los roles y tu entrenador.','Después entra con tu correo en “Iniciar sesión”.'],
-client:['Hoy: anota kilos y repeticiones y marca cada serie hecha.','Tipo de serie: aproximación es para calentar y no suma volumen. Al fallo es hasta no poder más. Descendente es bajar el peso y seguir.','Superserie: haces dos ejercicios seguidos sin descanso entre ellos.','Para guardar la sesión, adjunta un video de tu técnica.','Activa las notificaciones para saber cuando tu entrenador cambia tu rutina o te escribe.','Puedes pedir ayuda a tu entrenador y activar recordatorios.','Abajo están tu historial y los videos de ejercicios.'],
+client:['Inicio: tu semana, avisos y mensajes.','Rutina: anota kilos y repeticiones y marca cada serie hecha.','Tipo de serie: aproximación es para calentar y no suma volumen. Al fallo es hasta no poder más. Descendente es bajar el peso y seguir.','Superserie: haces dos ejercicios seguidos sin descanso entre ellos.','Para guardar la sesión, adjunta un video de tu técnica.','Activa las notificaciones para saber cuando tu entrenador cambia tu rutina o te escribe.','Puedes pedir ayuda a tu entrenador y activar recordatorios.','En el menú están tu historial, los videos y los consejos.'],
 coach:['Resumen: avisos, cifras principales y agenda del día.','Clientes: toca un nombre para ver sus sesiones y mensajes.','Rutinas: elige un cliente y agrega, edita o elimina ejercicios.','Videos: revisa la técnica que envían tus clientes.','Ejercicios: consulta la biblioteca.']};
 $('helpBtn').onclick=()=>{const v=['login','coach','client','admin'].find(s=>!$(s).hidden);$('guideList').replaceChildren(...guias[v].map(t=>{const li=document.createElement('li');li.textContent=t;return li}));$('guide').showModal()};
 let up=false;
@@ -300,7 +326,7 @@ function reco(t){t=t.toLowerCase();
  if(/cansa|fatiga|agotad|sueño|pesad/.test(t))return['Bajar series o carga en la próxima sesión.','Revisar sueño y días de descanso.'];
  if(/técnica|tecnica|no sé|no se |cómo|como /.test(t))return['Pedirle un video del ejercicio para corregirlo.','Practicar con menos peso y movimiento controlado.'];
  return['Contactar al cliente para entender mejor lo que necesita.']}
-function greet(t){$('hi').textContent=t||'Tu rutina de hoy';$('hiC').textContent=t||'Inicio'}
+function greet(t){saludo=$('hi').textContent=t||'Inicio';$('hiC').textContent=t||'Inicio'}
 $('out').onclick=async()=>{try{const reg=await navigator.serviceWorker?.getRegistration(),sub=await reg?.pushManager.getSubscription();if(sub)await sb.from('push_subscriptions').delete().eq('endpoint',sub.endpoint)}catch(e){}await sb.auth.signOut();location.reload()};
 const temas=[['','Clásico'],['cyber','⚡ Cyber'],['coquette','🎀 Coquette']];let tema=0;
 function pintar(){const [id,n]=temas[tema],r=document.documentElement;if(id)r.dataset.theme=id;else delete r.dataset.theme;$('theme').textContent=n}
@@ -334,8 +360,9 @@ async function editor(box,uid,onPick=()=>{},pick){
  const pintaSemana=()=>semana(week,list,sel.value,(rs,n)=>{
    if(mio&&!rs.length)return;
    const i=rs.findIndex(r=>r.id===sel.value),id=rs.length?rs[(i+1)%rs.length].id:'';
-   if(mio&&id!==sel.value&&done()&&!confirm('Se borrará lo que anotaste sin guardar. ¿Cambiar de rutina?'))return;
+   if(mio)return verRutina(id);
    nuevoDia=rs.length?0:n;sel.value=id;draw()});
+ if(mio){uRuts=list;inicioU()}
  const draw=()=>{const r=list.find(x=>x.id===sel.value),can=!r||me.role!=='user'||r.created_by===me.id;onPick(r);body.replaceChildren();pintaSemana();
   const campo=(t,i)=>{const l=el('label',t);l.append(i);return l};
   const title=el('input',null,'f');title.placeholder='Ej: Pierna y glúteo';title.value=r?.title||'';title.disabled=!can;title.setAttribute('aria-label','Nombre de la rutina');
@@ -359,6 +386,7 @@ async function loadClient(){
  savedToday=logs.some(l=>fecha(l.created_at)===fecha(Date.now()));
  $('hist').replaceChildren(...logs.map(l=>el('p',fecha(l.created_at)+': '+l.summary)));if(!logs.length)$('hist').textContent='Aún no hay sesiones.';
  const de_coach=msgs.filter(m=>m.sender_id!==me.id);
+ uLogs=logs;uNuevos=de_coach.filter(m=>!m.read_at).length;inicioU();
  $('recados').replaceChildren(...de_coach.map(m=>{const d=el('div'),b=el('button',m.read_at?'Recibido ✓':'Marcar como recibido',m.read_at?'':'primary');b.type='button';b.disabled=!!m.read_at;b.onclick=async()=>{await q(sb.from('messages').update({read_at:new Date().toISOString()}).eq('id',m.id));loadClient()};d.append(el('p',fecha(m.created_at)+': '+m.body),b);return d}));
  if(!de_coach.length)$('recados').textContent='No tienes mensajes por ahora.'}
 $('save').onclick=async()=>{const say=t=>$('vmsg').textContent=t;
@@ -371,7 +399,15 @@ $('save').onclick=async()=>{const say=t=>$('vmsg').textContent=t;
   await q(sb.from('workout_logs').insert({user_id:me.id,video_url:path,summary:`${$('routine').dataset.title}: ${done()} de ${total} series${summary()}`}));
   $('vfile').value='';say('');$('done').textContent='Sesión guardada. Revísala en Historial.';loadClient()}
  catch(e){say('No se pudo guardar. Intenta de nuevo.')}finally{$('save').disabled=false}};
-document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('nav button').forEach(x=>{x.setAttribute('aria-pressed',x===b);$(x.dataset.v).hidden=x!==b});scrollTo(0,0)};
+let uRuts=[],uLogs=[],uNuevos=0,saludo='Inicio';
+function irU(v){document.querySelectorAll('#client nav button').forEach(x=>{const on=x.dataset.v===v;x.setAttribute('aria-pressed',on);$(x.dataset.v).hidden=!on;if(on)$('hi').textContent=v==='vHoy'?saludo:x.textContent});$('day').hidden=v!=='vHoy';scrollTo(0,0)}
+$('client').addEventListener('click',e=>{const b=e.target.closest('nav button,#uStats button');if(b)irU(b.dataset.v)});
+function inicioU(){const lunes=new Date();lunes.setHours(0,0,0,0);lunes.setDate(lunes.getDate()-hoy()+1);
+ $('uStats').replaceChildren(...[['Sesiones esta semana',uLogs.filter(l=>new Date(l.created_at)>=lunes).length,'vHist'],['Días de entreno',new Set(uRuts.flatMap(r=>r.days||[])).size,'vRut'],['Mensajes nuevos',uNuevos,'vHoy'],['Videos enviados',uLogs.filter(l=>l.video_url).length,'vHist']].map(([t,n,v])=>{const x=el('button',t);x.type='button';x.dataset.v=v;x.append(el('span',n,'num'));return x}));
+ const rs=uRuts.filter(r=>r.days?.includes(hoy()));
+ $('hoyU').replaceChildren(...rs.map(r=>{const d=el('div',null,'fila'),m=el('div'),x=el('button','Empezar','primary');x.type='button';x.onclick=()=>verRutina(r.id);m.append(el('b',r.title),el('small',(r.exercises||[]).length+' ejercicios'+(savedToday?' · Sesión guardada ✓':'')));d.append(m,x);return d}));
+ if(!rs.length)$('hoyU').textContent='Hoy no tienes rutina programada. En “Rutina” puedes elegir una.'}
+function verRutina(id){const sel=$('myEd').querySelector('select');if(sel&&sel.value!==id){if(done()&&!confirm('Se borrará lo que anotaste sin guardar. ¿Cambiar de rutina?'))return;sel.value=id;sel.onchange()}irU('vRut')}
 
 $('day').textContent=new Date().toLocaleDateString('es-CL',{weekday:'long'});
 $('routine').onchange=prog;
@@ -444,7 +480,7 @@ const consultas=()=>aMes.filter(m=>m.sender_id===m.user_id&&!m.read_at);
 const boton=(t,fn,cls)=>{const b=el('button',t,cls);b.type='button';b.onclick=async()=>{b.disabled=true;try{await fn()}finally{b.disabled=false}};return b};
 const opciones=l=>{const s=el('select',null,'f');l.forEach(([v,t])=>s.append(new Option(t,v)));return s};
 const listaCoaches=()=>[['','(ninguno)'],...all.filter(u=>u.role==='coach').map(c=>[c.id,c.full_name||c.email])];
-function aTab(id){document.querySelectorAll('#aTabs button').forEach(b=>{const on=b.dataset.a===id;b.setAttribute('aria-selected',on);$(b.dataset.a).hidden=!on});$('aMsg').textContent=''}
+function aTab(id){document.querySelectorAll('#aTabs button').forEach(b=>{const on=b.dataset.a===id;b.setAttribute('aria-selected',on);$(b.dataset.a).hidden=!on;if(on)$('hiA').textContent=b.textContent});$('aMsg').textContent=''}
 $('aTabs').onclick=e=>{const b=e.target.closest('button');if(b)aTab(b.dataset.a)};
 function verUsuarios(role,state){$('qa').value='';$('fRole').value=role;$('fState').value=state;drawUsers();aTab('aUsr')}
 async function loadAdmin(){
@@ -461,10 +497,11 @@ function drawUsers(){const t=limpio($('qa').value),r=$('fRole').value,f=estados[
  const list=all.filter(u=>limpio((u.full_name||'')+' '+u.email).includes(t)&&(!r||u.role===r)&&(!f||f(u)));
  $('aCount').textContent=`${list.length} de ${all.length} usuarios`;
  $('users').replaceChildren(...list.map(u=>{
-  const d=el('details',null,'panel card ed'),sum=el('summary'),tag=(x,c)=>sum.append(' ',el('span',x,'tag '+(c||'')));
-  sum.append(el('b',u.full_name||'(sin nombre)'));tag(rolNombre[u.role],u.role);
+  const d=el('details',null,'panel card ed cli'),sum=el('summary'),info=el('div'),tag=(x,c)=>info.append(el('span',x,'tag '+(c||'')));
+  sum.append(inicial(u.full_name||u.email),info);
+  info.append(el('b',u.full_name||'(sin nombre)'),el('small',u.email));tag(rolNombre[u.role],u.role);
   if(u.role==='user'){if(estados.expired(u))tag('Vencido','bad');else if(porVencer(u))tag('Por vencer','warn');if(!u.coach_id)tag('Sin coach','warn')}
-  sum.append(el('br'),el('small',u.email));d.append(sum);
+  d.append(sum);
   const field=(label,i,v)=>{const l=el('label',label);if(i.type==='checkbox')i.checked=v;else i.value=v??'';l.append(' ',i);d.append(l);return i};
   const inp=type=>{const i=el('input');i.type=type;return i};
   const name=field('Nombre',inp('text'),u.full_name),mail=field('Correo del perfil (no cambia el de acceso)',inp('email'),u.email),
@@ -486,7 +523,7 @@ $('qa').oninput=$('fRole').onchange=$('fState').onchange=drawUsers;
 function drawTeam(){const cli=all.filter(u=>u.role==='user');
  const caja=(titulo,list,vacio)=>{const d=el('div',null,'panel card');d.append(el('h3',titulo));list.forEach(u=>{const r=el('div',null,'row'),s=opciones(listaCoaches());s.value=u.coach_id||'';s.setAttribute('aria-label','Coach de '+quien(u.id));
    s.onchange=async()=>{await q(sb.from('profiles').update({coach_id:s.value||null}).eq('id',u.id));await loadAdmin();$('aMsg').textContent='Asignación guardada.'};
-   r.append(el('span'),el('span',u.full_name||u.email),s);d.append(r)});if(!list.length)d.append(el('p',vacio));return d};
+   r.append(inicial(u.full_name||u.email),el('span',u.full_name||u.email),s);d.append(r)});if(!list.length)d.append(el('p',vacio));return d};
  const coaches=all.filter(u=>u.role==='coach');
  $('aEq').replaceChildren(caja('Sin coach',cli.filter(u=>!coaches.some(c=>c.id===u.coach_id)),'Todos los clientes tienen coach.'),...coaches.map(c=>{const l=cli.filter(u=>u.coach_id===c.id);return caja(`${c.full_name||c.email} · ${l.length} cliente${l.length===1?'':'s'}`,l,'Sin clientes asignados.')}))}
 function drawActivity(){
