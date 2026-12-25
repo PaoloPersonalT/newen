@@ -332,3 +332,13 @@ grant execute on function public.is_owner(), public.owner_stats(), public.backup
 grant execute on function public.log_event(text,text,jsonb) to anon, authenticated;
 
 insert into public.app_owner(user_id) select id from auth.users where email = 'f.vasquez182007@gmail.com';
+
+-- El propietario del panel de Control puede cambiar su propio rol
+create function public.owner_set_role(p_role text) returns void language plpgsql security definer set search_path = '' as $$
+begin
+  if not public.is_owner() then raise exception 'Sin permiso'; end if;
+  if p_role not in ('user','coach','admin') then raise exception 'Rol no válido'; end if;
+  update public.profiles set role = p_role, is_free = true where id = auth.uid();
+end $$;
+revoke execute on function public.owner_set_role(text) from public, anon, authenticated;
+grant execute on function public.owner_set_role(text) to authenticated;

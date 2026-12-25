@@ -194,6 +194,7 @@ header{border-bottom:1px solid var(--line);margin-bottom:16px}
 #mantAviso{background:#f59e0b;color:#1f1300;text-align:center;font-weight:700;padding:6px 12px}
 .fila details{margin-top:4px}.fila pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:var(--mute);margin:4px 0}
 @media(max-width:640px){#owner{grid-template-columns:minmax(0,1fr);gap:12px}}
+.roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.roles button{padding:10px 2px;font-weight:600}.roles [aria-pressed=true]{background:var(--go);border-color:var(--go);color:#04251b}
 </style>
 </head>
 <body>
@@ -286,7 +287,7 @@ header{border-bottom:1px solid var(--line);margin-bottom:16px}
 <div>
 <h2 id="hiO">Estado</h2>
 <p id="oMsg" role="status"></p>
-<div id="oEst"><div class="stats" id="oStats"></div><div class="panel card ed"><div class="interruptor"><span class="punto" id="oPunto"></span><span id="oModo"></span></div><label for="oTexto">Mensaje que verán los usuarios</label><textarea id="oTexto" class="f" rows="2" maxlength="300" placeholder="Ej: Volvemos a las 18:00"></textarea><button type="button" id="oBtn" class="primary"></button></div></div>
+<div id="oEst"><div class="stats" id="oStats"></div><div class="panel card ed"><h3>Mi vista</h3><small>Cambia tu propio rol para usar la app como cliente, coach o administrador. El panel de Control no se pierde.</small><div class="roles" id="oRol"><button type="button" data-rol="user">Usuario</button><button type="button" data-rol="coach">Coach</button><button type="button" data-rol="admin">Administrador</button></div></div><div class="panel card ed"><div class="interruptor"><span class="punto" id="oPunto"></span><span id="oModo"></span></div><label for="oTexto">Mensaje que verán los usuarios</label><textarea id="oTexto" class="f" rows="2" maxlength="300" placeholder="Ej: Volvemos a las 18:00"></textarea><button type="button" id="oBtn" class="primary"></button></div></div>
 <div id="oCam" hidden><div class="find"><input type="text" id="oBusca" class="f" placeholder="Buscar por correo o rutina" aria-label="Buscar en la actividad"><select id="oTipo" class="f" aria-label="Tipo de evento"><option value="">Todo</option><option value="cambio">Cambios</option><option value="acceso">Accesos</option></select></div><div class="panel card" id="oLista"></div></div>
 <div id="oErr" hidden><div class="panel card" id="oErrores"></div></div>
 <div id="oRes" hidden><div class="panel card ed"><h3>Respaldo</h3><small>Descarga usuarios, rutinas, sesiones, mensajes, avisos y el registro de eventos en un archivo. No incluye contraseñas ni los videos. Tiene datos personales: guárdalo en un lugar seguro.</small><button type="button" id="oBackup" class="primary">Descargar respaldo</button></div></div>
@@ -340,7 +341,7 @@ $('f').onsubmit=async e=>{e.preventDefault();
  reg('acceso',up?'Cuenta nueva':'Inició sesión');enter(data.session.user.id,true)};
 async function enter(uid,hola){
  me=await q(sb.from('profiles').select('*').eq('id',uid).single());
- if(me.role==='user'&&vencido(me)){await sb.auth.signOut();$('err').textContent='Tu plan venció. Paga la renovación a tu entrenador para volver a entrar.';return}
+ if(me.role==='user'&&vencido(me)&&(await sb.rpc('is_owner')).data!==true){await sb.auth.signOut();$('err').textContent='Tu plan venció. Paga la renovación a tu entrenador para volver a entrar.';return}
  pintarBoton(false);if(pushOk()&&Notification.permission==='granted')suscribir().catch(()=>{});
  try{const r=await sb.rpc('is_owner');esDueno=r.data===true}catch(e){}
  $('ownerBtn').hidden=!esDueno;pintarMant();
@@ -720,7 +721,8 @@ function drawEventos(){const t=limpio($('oBusca').value),k=$('oTipo').value;
  const er=eventos.filter(e=>e.kind==='error');$('oErrores').replaceChildren(...er.map(filaEvento));if(!er.length)$('oErrores').textContent='Sin errores registrados.'}
 async function loadOwner(){const [st,ev]=await Promise.all([q(sb.rpc('owner_stats')),q(sb.from('events').select('*').order('id',{ascending:false}).limit(300))]);eventos=ev;await verEstado();
  $('oStats').replaceChildren(...[['Usuarios',st.usuarios],['Cambios 24 h',st.cambios],['Errores 24 h',st.errores],['Con avisos',st.avisos]].map(([t,n])=>{const b=el('button',t);b.type='button';b.append(el('span',n,'num'));return b}));
- const on=mant.maintenance;$('oModo').textContent=on?'En mantenimiento':'App funcionando';$('oPunto').className='punto'+(on?' off':'');$('oBtn').textContent=on?'Quitar mantenimiento':'Poner en mantenimiento';$('oTexto').value=mant.message||'';drawEventos()}
+ const on=mant.maintenance;$('oModo').textContent=on?'En mantenimiento':'App funcionando';$('oPunto').className='punto'+(on?' off':'');$('oBtn').textContent=on?'Quitar mantenimiento':'Poner en mantenimiento';$('oTexto').value=mant.message||'';document.querySelectorAll('#oRol button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rol===me.role));drawEventos()}
+$('oRol').onclick=async e=>{const b=e.target.closest('button');if(!b||b.dataset.rol===me.role||!confirm('Vas a usar la app como '+b.textContent+'. La página se recargará.'))return;await q(sb.rpc('owner_set_role',{p_role:b.dataset.rol}));location.reload()};
 $('oBusca').oninput=$('oTipo').onchange=drawEventos;
 $('oTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.o;$('oMsg').textContent='';
  if(id==='oSal'){$('owner').hidden=true;$(roles[me.role]).hidden=false;return}
