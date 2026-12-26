@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script>document.documentElement.className="js"</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Contacto · El Buen Pastor, Temuco</title>
+<meta name="description" content="Iglesia Anglicana El Buen Pastor en Temuco. Reunión de jóvenes los sábados 18:30 y culto general los domingos 10:00. Todos son bienvenidos.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_CL">
+<meta property="og:title" content="Contacto · El Buen Pastor, Temuco">
+<meta property="og:description" content="Iglesia Anglicana El Buen Pastor en Temuco. Reunión de jóvenes los sábados 18:30 y culto general los domingos 10:00. Todos son bienvenidos.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232a1a40'/%3E%3Cpath d='M14 5h4v7h7v4h-7v11h-4V16H7v-4h7z' fill='%23f3eefa'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,600;1,400&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="avance" id="avance" aria-hidden="true"></div>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="index.html" aria-label="Iglesia Anglicana de Chile, El Buen Pastor, Temuco"><span class="logo" role="img" aria-label="Iglesia Anglicana de Chile"></span><span>El Buen Pastor, Temuco</span></a>
+    <button class="menu" type="button" id="menu" aria-expanded="false" aria-controls="nav">Menú</button>
+    <nav aria-label="Principal" id="nav">
+      <a href="index.html">Inicio</a>
+      <a href="nosotros.html">Quiénes somos</a>
+      <a href="solas.html">Las 5 solas</a>
+      <a href="ministerios.html">Ministerios</a>
+      <a href="contacto.html" aria-current="page">Contacto</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section id="contacto" class="contact">
+    <div class="wrap">
+      <h1 class="titulo">Visítanos</h1>
+      <p class="lead">Si quieres saber más de nosotros, mándanos un correo o escríbenos a nuestro Instagram.</p>
+      <div class="grid">
+        <div><h3>Dónde estamos</h3><p>Temuco, región de La Araucanía.<br><a href="https://maps.app.goo.gl/ao4ts4LcyJVQWTXn6" target="_blank" rel="noopener">Abrir en Google Maps</a></p></div>
+        <div><h3>Horarios</h3><p>Sábados 18:30, reunión de jóvenes.<br>Domingos 10:00, culto general.</p></div>
+        <div><h3>Escríbenos</h3><p><a href="mailto:iach.elbuenpastor@gmail.com">iach.elbuenpastor@gmail.com</a><br><a href="https://www.instagram.com/iglesiaelbuenpastor_r?igsh=MXhxemZrYWdjemNzMA==" target="_blank" rel="noopener">Instagram: @iglesiaelbuenpastor_r</a><br><a href="https://iach.cl/" target="_blank" rel="noopener">Sitio oficial: iach.cl</a></p></div>
+        <div class="full">
+          <h3>Envíanos un correo</h3>
+          <form class="cform" id="cform">
+            <label>Tu nombre<input name="nombre" type="text" autocomplete="name" required></label>
+            <label>Tu correo<input name="correo" type="email" autocomplete="email" required></label>
+            <label>Mensaje<textarea name="mensaje" required></textarea></label>
+            <div class="acts"><button class="btn" type="submit">Enviar correo</button><button class="btn ghost" type="button" id="copiar">Copiar dirección</button></div>
+            <p class="hint" id="estado" role="status"></p>
+            <p class="hint">Se abrirá tu aplicación de correo con el mensaje listo para enviar a iach.elbuenpastor@gmail.com.</p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap"><span class="logo" role="img" aria-label="Iglesia Anglicana de Chile" style="margin-bottom:.8rem"></span><br>© <span id="anio">2026</span> Iglesia Anglicana El Buen Pastor, Temuco. Todos son bienvenidos.<br>Sitio oficial de la Iglesia Anglicana de Chile: <a href="https://iach.cl/" target="_blank" rel="noopener">iach.cl</a></div>
+</footer>
+<nav class="dock" aria-label="Accesos rápidos"><a href="index.html#cultos">Horarios</a><a href="https://maps.app.goo.gl/ao4ts4LcyJVQWTXn6" target="_blank" rel="noopener">Cómo llegar</a><a href="contacto.html">Escríbenos</a></nav>
+<script src="app.js"></script>
+</body>
+</html>
