@@ -342,3 +342,27 @@ begin
 end $$;
 revoke execute on function public.owner_set_role(text) from public, anon, authenticated;
 grant execute on function public.owner_set_role(text) to authenticated;
+
+-- Tarjetas de perfil y récords personales
+create table public.cards (
+  user_id uuid primary key default auth.uid() references public.profiles(id) on delete cascade,
+  photo text check (photo is null or (photo like 'data:image/jpeg;base64,%' and length(photo) < 200000)),
+  headline text not null default '' check (length(headline) <= 60),
+  bio text not null default '' check (length(bio) <= 200),
+  contact text not null default '' check (length(contact) <= 60),
+  records jsonb not null default '[]' check (jsonb_typeof(records) = 'array' and length(records::text) < 6000),
+  updated_at timestamptz not null default now());
+alter table public.cards enable row level security;
+revoke all on public.cards from anon, authenticated;
+grant select, insert, update, delete on public.cards to authenticated;
+create policy propia on public.cards for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy coach_lee on public.cards for select to authenticated using (public.is_coach_of(user_id));
+create policy admin_all on public.cards for all to authenticated using (public.is_admin()) with check (public.is_admin());
+alter table public.workout_logs add column records jsonb not null default '[]' check (jsonb_typeof(records) = 'array' and length(records::text) < 8000);
+do $$ begin
+  execute replace(pg_get_functiondef('public.audit_change()'::regprocedure), '''body'',''exercises''', '''body'',''exercises'',''photo'',''records''');
+  execute replace(pg_get_functiondef('public.backup_all()'::regprocedure), '''events'', (select', '''cards'', (select coalesce(jsonb_agg(t), ''[]'') from public.cards t),
+    ''events'', (select');
+end $$;
+create trigger audit after insert or update or delete on public.cards for each row execute function public.audit_change();
+create trigger maintenance before insert or update or delete on public.cards for each row execute function public.block_maintenance();

@@ -195,6 +195,12 @@ header{border-bottom:1px solid var(--line);margin-bottom:16px}
 .fila details{margin-top:4px}.fila pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:var(--mute);margin:4px 0}
 @media(max-width:640px){#owner{grid-template-columns:minmax(0,1fr);gap:12px}}
 .roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.roles button{padding:10px 2px;font-weight:600}.roles [aria-pressed=true]{background:var(--go);border-color:var(--go);color:#04251b}
+/* perfil y tarjetas */
+.tarjeta{display:block;width:100%;max-width:340px;height:auto;margin:0 auto;border-radius:18px;box-shadow:0 10px 30px #0006}
+.foto{display:flex;align-items:center;gap:14px}.foto img,.foto .ava{width:72px;height:72px;border-radius:50%;object-fit:cover;font-size:28px}.foto input{min-width:0;flex:1}
+.nuevo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.nuevo input{min-width:0;width:100%}.nuevo input:first-child,.nuevo button{grid-column:1/-1}
+.side [data-c=Per]::before{content:"🪪"}
+#client nav [data-v=vPer]::before{content:"🪪"}@media(max-width:640px){#client nav button{font-size:11px}}
 </style>
 </head>
 <body>
@@ -227,9 +233,10 @@ header{border-bottom:1px solid var(--line);margin-bottom:16px}
 </section>
 
 <section id="coach" hidden>
- <div class="side" id="side"><button data-c="Res" aria-pressed="true">Inicio</button><button data-c="Cli" aria-pressed="false">Clientes</button><button data-c="Rut" aria-pressed="false">Rutinas</button><button data-c="Vid" aria-pressed="false">Videos</button><button data-c="Pro" aria-pressed="false">Progreso</button><button data-c="Eje" aria-pressed="false">Ejercicios</button></div>
+ <div class="side" id="side"><button data-c="Res" aria-pressed="true">Inicio</button><button data-c="Cli" aria-pressed="false">Clientes</button><button data-c="Rut" aria-pressed="false">Rutinas</button><button data-c="Vid" aria-pressed="false">Videos</button><button data-c="Pro" aria-pressed="false">Progreso</button><button data-c="Eje" aria-pressed="false">Ejercicios</button><button data-c="Per" aria-pressed="false">Mi tarjeta</button></div>
  <div>
   <h2 id="hiC">Inicio</h2>
+  <div id="cPer" hidden></div>
   <div id="cRes"><p id="alert" role="status" style="color:var(--bad)"></p><div class="stats" id="stats"></div><div class="panel card"><h3>Hoy les toca entrenar</h3><div id="hoyList"></div></div><div class="panel card" id="sinBox"><h3>Sin días asignados</h3><div id="sinList"></div></div></div>
   <div id="cCli" hidden><div class="find"><input type="text" id="newC" placeholder="Buscar cliente" aria-label="Buscar cliente"></div><p id="noC" role="status"></p><div id="clients"></div></div>
   <div id="cEje" hidden><form class="find" id="nuevo"><input type="text" id="exN" placeholder="Nuevo ejercicio" aria-label="Nombre del nuevo ejercicio"><select id="exG" aria-label="Grupo" style="font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px"></select><button class="primary">Agregar ejercicio</button></form><p id="exMsg" role="status"></p><details class="panel card"><summary><b>Importar lista de ejercicios</b></summary><textarea id="imp" rows="6" aria-label="Lista de ejercicios" placeholder="Pega tu lista: el nombre del grupo en una línea y debajo un ejercicio por línea" style="width:100%;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px"></textarea><button class="primary" id="impBtn">Importar</button><p id="impMsg" role="status"></p></details><div class="find"><input type="text" id="q" placeholder="Buscar ejercicio" aria-label="Buscar ejercicio"></div><div class="panel" id="lib"></div></div>
@@ -240,7 +247,7 @@ header{border-bottom:1px solid var(--line);margin-bottom:16px}
 </section>
 
 <section id="client" hidden>
- <nav aria-label="Secciones"><button data-v="vHoy" aria-pressed="true">Inicio</button><button data-v="vRut" aria-pressed="false">Rutina</button><button data-v="vHist" aria-pressed="false">Historial</button><button data-v="vVid" aria-pressed="false">Videos</button><button data-v="vCon" aria-pressed="false">Consejos</button></nav>
+ <nav aria-label="Secciones"><button data-v="vHoy" aria-pressed="true">Inicio</button><button data-v="vRut" aria-pressed="false">Rutina</button><button data-v="vHist" aria-pressed="false">Historial</button><button data-v="vVid" aria-pressed="false">Videos</button><button data-v="vCon" aria-pressed="false">Consejos</button><button data-v="vPer" aria-pressed="false">Perfil</button></nav>
  <div>
  <div class="top"><div><h2 id="hi">Tu rutina de hoy</h2><small id="day"></small></div></div>
  <div id="vHoy">
@@ -260,6 +267,7 @@ header{border-bottom:1px solid var(--line);margin-bottom:16px}
  </div>
  <div id="vHist" hidden><div class="panel card" id="hist">Aún no hay sesiones. Guarda la de hoy y aparecerá aquí.</div></div>
  <div id="vVid" hidden><div class="panel card" id="vids"></div></div>
+ <div id="vPer" hidden></div>
  <div id="vCon" hidden>
   <div class="panel card"><h3>Consejo del día</h3><p id="frase"></p><button type="button" id="otra">Ver otro consejo</button></div>
   <div class="panel card"><h3>Calentamiento y precauciones</h3><ul><li>Calentamiento (10 min): movilidad suave de tobillo, cadera, columna torácica y hombros.</li><li>Caminata inclinada en trotadora (15 a 20 min): 8 a 12 % a ritmo conversacional.</li><li>Estiramientos (5 min): gemelos, cuádriceps, isquiotibiales y pecho.</li><li>Precauciones: calzado firme para el tobillo, vigila tu frecuencia cardíaca y detente ante mareo o dolor agudo.</li></ul></div>
@@ -367,6 +375,8 @@ const link=n=>`<a href="https://www.youtube.com/results?search_query=${encodeURI
 let total=0;const done=()=>$('routine').querySelectorAll('input:checked').length;
 function summary(){let v=0;const n={};$('routine').querySelectorAll('.set').forEach(r=>{const [kg,reps,ok]=r.querySelectorAll('input'),t=r.querySelector('select').value;if(!ok.checked)return;n[t]=(n[t]||0)+1;if(t!=='Aproximación')v+=kg.value*reps.value});
  const ss=$('routine').querySelectorAll('[data-ss="1"]').length;return `, volumen ${v} kg (${Object.entries(n).map(([t,c])=>t+': '+c).join(', ')||'sin series'}${ss?', superseries: '+ss:''})`}
+function records(){const m={};$('routine').querySelectorAll('.set').forEach(r=>{const [kg,reps,ok]=r.querySelectorAll('input');if(!ok.checked||r.querySelector('select').value==='Aproximación'||!(+kg.value>0)||!(+reps.value>0))return;const e=r.closest('.panel').querySelector('h3').textContent;if(mejor(m[e],{e,kg:+kg.value,reps:+reps.value}))m[e]={e,kg:+kg.value,reps:+reps.value}});return Object.values(m).slice(0,30)}
+const mejor=(a,b)=>!a||b.kg>a.kg||(b.kg===a.kg&&b.reps>a.reps);
 function prog(){total=$('routine').querySelectorAll('.set').length;$('bar').max=total;$('bar').value=done();$('done').textContent=`${done()} de ${total} series hechas${summary()}`}
 function renderRoutine(r){
  const list=r?.exercises||[];
@@ -427,11 +437,11 @@ $('save').onclick=async()=>{const say=t=>$('vmsg').textContent=t;
  $('save').disabled=true;say('Subiendo video…');
  try{const path=`${me.id}/${Date.now()}.${(f.name.split('.').pop()||'mp4').replace(/\W/g,'')}`;
   await q(sb.storage.from('videos').upload(path,f));
-  await q(sb.from('workout_logs').insert({user_id:me.id,video_url:path,summary:`${$('routine').dataset.title}: ${done()} de ${total} series${summary()}`}));
+  await q(sb.from('workout_logs').insert({user_id:me.id,video_url:path,records:records(),summary:`${$('routine').dataset.title}: ${done()} de ${total} series${summary()}`}));
   $('vfile').value='';say('');$('done').textContent='Sesión guardada. Revísala en Historial.';loadClient()}
  catch(e){fallo('Falló al guardar la sesión o subir el video',e);say('No se pudo guardar. Intenta de nuevo.')}finally{$('save').disabled=false}};
 let uRuts=[],uLogs=[],uNuevos=0,saludo='Inicio';
-function irU(v){document.querySelectorAll('#client nav button').forEach(x=>{const on=x.dataset.v===v;x.setAttribute('aria-pressed',on);$(x.dataset.v).hidden=!on;if(on)$('hi').textContent=v==='vHoy'?saludo:x.textContent});$('day').hidden=v!=='vHoy';scrollTo(0,0)}
+function irU(v){document.querySelectorAll('#client nav button').forEach(x=>{const on=x.dataset.v===v;x.setAttribute('aria-pressed',on);$(x.dataset.v).hidden=!on;if(on&&v==='vPer')perfil($('vPer'),false);if(on)$('hi').textContent=v==='vHoy'?saludo:x.textContent});$('day').hidden=v!=='vHoy';scrollTo(0,0)}
 $('client').addEventListener('click',e=>{const b=e.target.closest('nav button,#uStats button');if(b)irU(b.dataset.v)});
 function inicioU(){const lunes=new Date();lunes.setHours(0,0,0,0);lunes.setDate(lunes.getDate()-hoy()+1);
  $('uStats').replaceChildren(...[['Sesiones esta semana',uLogs.filter(l=>new Date(l.created_at)>=lunes).length,'vHist'],['Días de entreno',new Set(uRuts.flatMap(r=>r.days||[])).size,'vRut'],['Mensajes nuevos',uNuevos,'vHoy'],['Videos enviados',uLogs.filter(l=>l.video_url).length,'vHist']].map(([t,n,v])=>{const x=el('button',t);x.type='button';x.dataset.v=v;x.append(el('span',n,'num'));return x}));
@@ -615,7 +625,7 @@ $('ask').onclick=async()=>{const body=$('msg').value.trim();if(!body){$('sent').
  $('sent').textContent=(me.coach_id?'Enviado a tu entrenador.':'Aún no tienes entrenador asignado.')+urgente};
 function lib(){const q=limpio($('q').value);$('lib').innerHTML=grupos.map(([g,l])=>{const f=limpio(g).includes(q)?l:l.filter(n=>limpio(n).includes(q));return f.length?`<details class="card"${q?' open':''}><summary><b>${g}</b> (${f.length})</summary>${f.map(n=>`<div class="row"><span></span><span>${n}</span>${link(n)}</div>`).join('')}</details>`:''}).join('')||'<p>Sin resultados. Prueba con otra palabra.</p>'}
 function go(c){document.querySelectorAll('#side [data-c]').forEach(b=>{const on=b.dataset.c===c;b.setAttribute('aria-pressed',on);$('c'+b.dataset.c).hidden=!on;if(on)$('hiC').textContent=b.textContent});}
-$('coach').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)go(b.dataset.c)});
+$('coach').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;go(b.dataset.c);if(b.dataset.c==='Per')perfil($('cPer'),true)});
 const limpio=t=>t.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().trim();
 function filtrar(){const q=limpio($('newC').value);let n=0;[...$('clients').children].forEach((d,i)=>{d.hidden=!limpio(nombre(people[i].id)+' '+people[i].email).includes(q);if(!d.hidden)n++});$('noC').textContent=n?'':q?'No hay clientes con ese nombre.':'Aún no tienes clientes asignados.'}
 $('newC').oninput=filtrar;
@@ -696,6 +706,54 @@ $('resetF').onsubmit=async e=>{e.preventDefault();const p=$('np').value,say=t=>$
  $('reset').close();history.replaceState(null,'',location.pathname);alert('Contraseña actualizada.');enter(data.user.id)};
 $('reset').addEventListener('cancel',async e=>{e.preventDefault();await sb.auth.signOut();location.replace(location.pathname)});
 if(/error_(code|description)=/.test(enlace))$('err').textContent='El enlace venció o ya se usó. Pide uno nuevo.';
+// perfil y tarjeta para compartir
+const cargaImg=src=>new Promise(ok=>{if(!src)return ok(null);const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src});
+async function reducir(file){const b=await createImageBitmap(file,{imageOrientation:'from-image'}),l=Math.min(b.width,b.height),c=el('canvas');c.width=c.height=384;c.getContext('2d').drawImage(b,(b.width-l)/2,(b.height-l)/2,l,l,0,0,384,384);return c.toDataURL('image/jpeg',.85)}
+async function dibujar(cv,d){const x=cv.getContext('2d'),W=cv.width=1080,H=cv.height=1350,F=(t,p=700)=>x.font=`${p} ${t}px Outfit,system-ui,sans-serif`;
+ try{await document.fonts.load('700 60px Outfit')}catch(e){}
+ const g=x.createLinearGradient(0,0,W,H);(d.coach?['#0f172a','#1e3a8a','#9a3412']:['#0b1f3a','#1d4ed8','#065f46']).forEach((c,i)=>g.addColorStop(i/2,c));x.fillStyle=g;x.fillRect(0,0,W,H);
+ const txt=(t,px,y,cx=W/2,ancho=W-160)=>{while(px>20){F(px);if(x.measureText(t).width<=ancho)break;px-=2}x.fillText(t,cx,y)};
+ x.textAlign='center';const logo=await cargaImg('icon.svg');if(logo)x.drawImage(logo,W/2-250,58,70,70);x.fillStyle='#fff';txt('Newen ka Kimün',44,108,W/2+40,420);
+ x.fillStyle='#bef264';txt(d.coach?'ENTRENADOR PERSONAL':'MI TARJETA DE ENTRENAMIENTO',30,185);
+ const foto=await cargaImg(d.photo),r=170,cy=390;x.save();x.beginPath();x.arc(W/2,cy,r,0,7);x.clip();if(foto)x.drawImage(foto,W/2-r,cy-r,r*2,r*2);else{x.fillStyle='#ffffff22';x.fillRect(W/2-r,cy-r,r*2,r*2);x.fillStyle='#fff';x.textBaseline='middle';txt((d.name||'?').charAt(0).toUpperCase(),160,cy);x.textBaseline='alphabetic'}x.restore();
+ x.strokeStyle='#bef264';x.lineWidth=10;x.beginPath();x.arc(W/2,cy,r+10,0,7);x.stroke();
+ x.fillStyle='#fff';txt(d.name||'Sin nombre',76,665);x.fillStyle='#cbd5e1';if(d.headline)txt(d.headline,42,728);
+ const caja=(y,h)=>{x.fillStyle='#ffffff1c';x.beginPath();x.roundRect?x.roundRect(80,y,W-160,h,32):x.rect(80,y,W-160,h);x.fill()};
+ if(d.coach){caja(790,330);x.fillStyle='#fff';F(40,500);let lin='',y=865;for(const w of (d.bio||'Entrena conmigo.').split(/\s+/)){if(x.measureText(lin+' '+w).width>W-260&&lin){x.fillText(lin,W/2,y);lin=w;y+=58;if(y>1090)break}else lin=lin?lin+' '+w:w}if(y<=1090)x.fillText(lin,W/2,y,W-200);
+  if(d.contact){x.fillStyle='#bef264';txt(d.contact,46,1200)}}
+ else{caja(775,455);x.fillStyle='#bef264';txt('RÉCORDS PERSONALES',32,838);const rs=d.records.slice(0,4);if(!rs.length){x.fillStyle='#cbd5e1';txt('Aún sin récords registrados',40,1010)}
+  rs.forEach((o,i)=>{const y=920+i*86;x.textAlign='left';x.fillStyle='#fff';txt(o.e,38,y,120,580);x.textAlign='right';x.fillStyle='#bef264';txt(`${o.kg} kg × ${o.reps}`,44,y,W-120,250);x.textAlign='center'});
+  x.fillStyle='#cbd5e1';txt(`${d.sesiones} ${d.sesiones===1?'sesión registrada':'sesiones registradas'}`,34,1285)}}
+async function perfil(box,coach){
+ box.textContent='Cargando…';
+ const [c,logs]=await Promise.all([q(sb.from('cards').select('*').eq('user_id',me.id).maybeSingle()),coach?[]:q(sb.from('workout_logs').select('records').eq('user_id',me.id).order('created_at',{ascending:false}).limit(500))]);
+ const d={photo:c?.photo||null,headline:c?.headline||'',bio:c?.bio||'',contact:c?.contact||'',manual:c?.records||[]};
+ const tabla=()=>{const m={};[...logs.flatMap(l=>l.records||[]).map(o=>({...o})),...d.manual.map(o=>({...o,propio:true}))].forEach(o=>{if(mejor(m[o.e],o))m[o.e]=o});return Object.values(m).sort((a,b)=>(!!b.propio-!!a.propio)||b.kg-a.kg)};
+ const panel=(titulo,...n)=>{const p=el('div',null,'panel card ed');p.append(el('h3',titulo),...n);return p};
+ const campo=(t,v,max,ph)=>{const l=el('label',t),i=el(max>100?'textarea':'input',null,'f');i.value=v;i.maxLength=max;i.placeholder=ph;l.append(i);return [l,i]};
+ const [lN,iN]=campo('Nombre',me.full_name||'',60,'Tu nombre'),[lH,iH]=campo(coach?'Especialidad':'Tu lema',d.headline,60,coach?'Ej: Fuerza e hipertrofia':'Ej: Constancia ante todo'),[lB,iB]=campo('Sobre ti',d.bio,200,'Ej: 5 años entrenando personas en Temuco'),[lC,iC]=campo('Contacto (saldrá en la imagen)',d.contact,60,'Ej: Instagram @tuusuario');
+ const foto=el('div',null,'foto'),file=el('input'),ver=()=>{const i=d.photo?el('img'):inicial(me.full_name||me.email);if(d.photo){i.src=d.photo;i.alt='Tu foto de perfil'}foto.replaceChildren(i,file)};file.type='file';file.accept='image/*';file.setAttribute('aria-label','Elegir foto de perfil');ver();
+ const msg=el('small');msg.setAttribute('role','status');
+ const cv=el('canvas',null,'tarjeta');cv.setAttribute('role','img');cv.setAttribute('aria-label','Vista previa de tu tarjeta');let blob=null;
+ const pinta=async()=>{blob=null;await dibujar(cv,{coach,name:iN.value.trim(),headline:iH.value.trim(),bio:iB.value.trim(),contact:iC.value.trim(),photo:d.photo,records:tabla(),sesiones:logs.length});cv.toBlob(b=>blob=b,'image/png')};
+ const guardar=async()=>{const nombre=iN.value.trim();if(nombre&&nombre!==me.full_name){await q(sb.from('profiles').update({full_name:nombre}).eq('id',me.id));me.full_name=nombre}
+  await q(sb.from('cards').upsert({user_id:me.id,photo:d.photo,headline:iH.value.trim(),bio:iB.value.trim(),contact:iC.value.trim(),records:d.manual,updated_at:new Date().toISOString()}));msg.textContent='Guardado ✓';await pinta()};
+ file.onchange=async()=>{if(!file.files[0])return;try{d.photo=await reducir(file.files[0])}catch(e){fallo('No se pudo leer la foto',e);msg.textContent='No se pudo usar esa foto. Prueba con un JPG o PNG.';return}ver();await guardar()};
+ const btn=el('button','Guardar','primary');btn.type='button';btn.onclick=guardar;
+ const datos=panel(coach?'Datos de entrenador':'Mis datos',foto,lN,lH,...(coach?[lB,lC]:[]),btn,msg);
+ const bloques=[datos];
+ if(!coach){const lista=el('div'),form=el('div',null,'nuevo'),[e,k,r]=[['Ejercicio','text'],['Kilos','number'],['Reps','number']].map(([t,y])=>{const i=el('input',null,'f');i.type=y;i.placeholder=t;i.setAttribute('aria-label',t);form.append(i);return i});e.setAttribute('list','exList');e.maxLength=60;k.min=r.min=1;
+  const add=el('button','＋ Agregar récord','add');add.type='button';form.append(add);
+  const ver2=()=>{const t=tabla();lista.replaceChildren(...t.map(o=>{const f=el('div',null,'fila'),m=el('div');m.append(el('b',o.e),el('small',`${o.kg} kg × ${o.reps} reps · ${o.propio?'anotado por ti':'de tus sesiones'}`));f.append(el('span','🏆'),m);if(o.propio){const x=el('button','✕');x.type='button';x.setAttribute('aria-label','Quitar récord de '+o.e);x.onclick=async()=>{d.manual=d.manual.filter(y=>y.e!==o.e);ver2();await guardar()};f.append(x)}return f}));if(!t.length)lista.textContent='Aún no hay récords. Se calculan al guardar sesiones con kilos, o anótalos abajo.'};
+  add.onclick=async()=>{const n={e:e.value.trim(),kg:+k.value,reps:Math.round(+r.value)};if(!n.e||!(n.kg>0)||!(n.reps>0)){msg.textContent='Completa ejercicio, kilos y repeticiones.';return}if(d.manual.length>=20){msg.textContent='Máximo 20 récords anotados.';return}d.manual=[...d.manual.filter(y=>y.e!==n.e),n];e.value=k.value=r.value='';ver2();await guardar()};
+  ver2();bloques.push(panel('Mis récords personales',lista,form))}
+ const share=el('button','📤 Compartir','primary'),down=el('button','⬇️ Descargar imagen');share.type=down.type='button';
+ const nombreArchivo=coach?'tarjeta_entrenador_newen.png':'mi_tarjeta_newen.png';
+ const bajar=()=>{if(!blob)return;const a=el('a');a.href=URL.createObjectURL(blob);a.download=nombreArchivo;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+ down.onclick=bajar;share.onclick=async()=>{if(!blob)return;const f=new File([blob],nombreArchivo,{type:'image/png'});if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],title:'Newen ka Kimün'})}catch(e){if(e.name!=='AbortError')bajar()}}else{bajar();msg.textContent='Este equipo no permite compartir directo: la imagen se descargó.'}};
+ bloques.push(panel(coach?'Mi tarjeta de entrenador':'Mi tarjeta',cv,share,down));
+ box.replaceChildren(...bloques);await pinta()}
+
 // mantenimiento
 let esDueno=false,mant={maintenance:false,message:''},entrarDueno=false,eventos=[];
 function pintarMant(){const on=!!mant.maintenance;$('mant').hidden=!on||esDueno||(entrarDueno&&!me);$('mantAviso').hidden=!(on&&esDueno);$('mantMsg').textContent=mant.message||'Estamos haciendo mejoras. Vuelve en un rato.';$('mantOwn').textContent=me?'Cerrar sesión':'Acceso del propietario'}
@@ -706,7 +764,7 @@ verEstado();setInterval(verEstado,60000);document.addEventListener('visibilitych
 
 // panel de control
 function causa(m=''){const c=[[/mantenimiento/i,'La app estaba en mantenimiento.'],[/row-level security|permission denied|sin permiso|solo un admin|42501/i,'No tenía permiso: rol incorrecto o plan vencido.'],[/failed to fetch|networkerror|load failed/i,'Sin internet o conexión inestable.'],[/invalid login/i,'Correo o contraseña incorrectos.'],[/already registered/i,'Ese correo ya tiene cuenta.'],[/not confirmed/i,'No ha confirmado su correo.'],[/jwt|refresh token|session/i,'La sesión venció: debe volver a entrar.'],[/too large|maximum allowed size|payload/i,'El archivo es demasiado grande.'],[/rate limit|too many|security purposes/i,'Demasiados intentos seguidos.'],[/password/i,'La contraseña no cumple los requisitos.']].find(x=>x[0].test(m));return c?c[1]:'Causa no identificada: revisa el detalle técnico.'}
-const cosas={profiles:'usuario',routines:'rutina',workout_logs:'sesión',messages:'mensaje',app_state:'mantenimiento'};
+const cosas={cards:'tarjeta de perfil',profiles:'usuario',routines:'rutina',workout_logs:'sesión',messages:'mensaje',app_state:'mantenimiento'};
 const campos={role:'rol',coach_id:'coach',plan_until:'plan hasta',is_free:'acceso libre',full_name:'nombre',email:'correo',days:'días',title:'nombre de rutina',ejercicios:'n.º de ejercicios',read_at:'leído',maintenance:'mantenimiento',message:'aviso',rutina:'rutina'};
 function titulo(e){if(e.kind!=='cambio')return e.action;const [t,op]=e.action.split(':');if(t==='app_state')return 'Cambió el modo mantenimiento';return ({insert:'Creó',update:'Modificó',delete:'Eliminó'}[op]||op)+' '+(cosas[t]||t)}
 const valor=(k,v)=>v===null||v===''?'(vacío)':k==='coach_id'?'asignado':k==='read_at'?'sí':k==='plan_until'?fecha(v):k==='days'?(v.map(n=>DIAS[n-1]).join(' ')||'ninguno'):v===true?'sí':v===false?'no':String(v);
