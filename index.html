@@ -195,6 +195,14 @@ header{border-bottom:1px solid var(--line);margin-bottom:16px}
 .fila details{margin-top:4px}.fila pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:var(--mute);margin:4px 0}
 @media(max-width:640px){#owner{grid-template-columns:minmax(0,1fr);gap:12px}}
 .roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.roles button{padding:10px 2px;font-weight:600}.roles [aria-pressed=true]{background:var(--go);border-color:var(--go);color:#04251b}
+/* chat y emergencias */
+#chat,#sos{border:0;border-radius:20px;padding:16px;width:min(94vw,440px);background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0008;box-sizing:border-box}
+#chatL{height:min(52vh,420px);overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:8px 2px}
+.bur{max-width:82%;padding:8px 12px;border-radius:14px;background:#8882;align-self:flex-start;overflow-wrap:anywhere;white-space:pre-wrap}.bur.yo{align-self:flex-end;background:#2563eb;color:#fff}.bur.urg{background:#b91c1c;color:#fff}.bur small{display:block;opacity:.75;font-size:11px;color:inherit}
+#chatF{display:flex;gap:8px;margin-top:8px}#chatF input{flex:1;min-width:0}
+.sosb{background:#dc2626!important;border-color:#dc2626!important;color:#fff!important}
+#fab{position:fixed;right:14px;bottom:80px;z-index:30;border-radius:999px;padding:12px 18px;box-shadow:0 8px 24px #0006}
+#sos a,#sos #sosSend{display:block;width:100%;box-sizing:border-box;text-align:center;margin-top:8px;padding:12px;border-radius:12px;text-decoration:none;font-weight:700}#sos textarea{width:100%;box-sizing:border-box;margin-top:10px}
 /* perfil y tarjetas */
 #vPer label,#cPer label{display:block}#vPer label .f,#cPer label .f{display:block;width:100%;box-sizing:border-box;margin-top:4px}
 .tarjeta{display:block;width:100%;max-width:340px;height:auto;margin:0 auto;border-radius:18px;box-shadow:0 10px 30px #0006}
@@ -238,7 +246,7 @@ header{border-bottom:1px solid var(--line);margin-bottom:16px}
  <div>
   <h2 id="hiC">Inicio</h2>
   <div id="cPer" hidden></div>
-  <div id="cRes"><p id="alert" role="status" style="color:var(--bad)"></p><div class="stats" id="stats"></div><div class="panel card"><h3>Hoy les toca entrenar</h3><div id="hoyList"></div></div><div class="panel card" id="sinBox"><h3>Sin días asignados</h3><div id="sinList"></div></div></div>
+  <div id="cRes"><p id="alert" role="status" style="color:var(--bad)"></p><div class="stats" id="stats"></div><div class="panel card"><h3>Chats</h3><div id="chatList"></div></div><div class="panel card"><h3>Hoy les toca entrenar</h3><div id="hoyList"></div></div><div class="panel card" id="sinBox"><h3>Sin días asignados</h3><div id="sinList"></div></div></div>
   <div id="cCli" hidden><div class="find"><input type="text" id="newC" placeholder="Buscar cliente" aria-label="Buscar cliente"></div><p id="noC" role="status"></p><div id="clients"></div></div>
   <div id="cEje" hidden><form class="find" id="nuevo"><input type="text" id="exN" placeholder="Nuevo ejercicio" aria-label="Nombre del nuevo ejercicio"><select id="exG" aria-label="Grupo" style="font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px"></select><button class="primary">Agregar ejercicio</button></form><p id="exMsg" role="status"></p><details class="panel card"><summary><b>Importar lista de ejercicios</b></summary><textarea id="imp" rows="6" aria-label="Lista de ejercicios" placeholder="Pega tu lista: el nombre del grupo en una línea y debajo un ejercicio por línea" style="width:100%;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px"></textarea><button class="primary" id="impBtn">Importar</button><p id="impMsg" role="status"></p></details><div class="find"><input type="text" id="q" placeholder="Buscar ejercicio" aria-label="Buscar ejercicio"></div><div class="panel" id="lib"></div></div>
   <div id="cRut" hidden><div class="panel card ed"><label for="selC" class="paso">1. Elige el cliente</label><select id="selC" class="f"></select></div><div class="panel card"><div id="coachEd"></div></div></div>
@@ -256,8 +264,7 @@ header{border-bottom:1px solid var(--line);margin-bottom:16px}
   <div class="panel card"><h3>Tu semana</h3><div id="semana" class="semana"></div></div>
   <div class="panel card"><h3>Hoy te toca</h3><div id="hoyU"></div></div>
   <div class="panel card"><div class="top"><h3>Novedades</h3><span id="nCount" class="tag warn" hidden></span></div><div id="novedades"></div><div class="acts"><button type="button" id="nOn" class="primary">Activar notificaciones</button><button type="button" id="nRead" hidden>Actualizar y marcar como leído</button></div><p><small id="nMsg" role="status"></small></p></div>
-  <div class="panel card"><h3>Mensajes de tu entrenador</h3><div id="recados"></div></div>
-  <div class="panel card"><h3>¿Necesitas ayuda?</h3><div class="find"><input type="text" id="msg" placeholder="Ej: me molesta la rodilla" aria-label="Mensaje para tu entrenador"><button id="ask">Pedir ayuda</button></div><small id="sent" role="status"></small></div>
+  <div class="panel card"><h3>Tu entrenador</h3><p id="coachInfo">Aún no tienes entrenador asignado.</p><div class="acts"><button type="button" class="primary" id="openChat" hidden>💬 Abrir chat</button><button type="button" class="sosb" id="openSos">🆘 Emergencia</button></div></div>
  </div>
  <div id="vRut" hidden>
   <div class="panel card"><h3>Tu rutina</h3><details><summary>Elegir, crear o editar rutina</summary><div id="myEd"></div></details></div>
@@ -303,6 +310,9 @@ header{border-bottom:1px solid var(--line);margin-bottom:16px}
 </div>
 </section>
 </main>
+<dialog id="chat" aria-labelledby="chatT"><div class="dhead"><h3 id="chatT"></h3><button type="button" id="chatX">Cerrar</button></div><button type="button" class="sosb" id="chatSos">🆘 Emergencia</button><div id="chatL" aria-live="polite"></div><form id="chatF"><input type="text" id="chatI" class="f" maxlength="1000" placeholder="Escribe un mensaje" aria-label="Mensaje" autocomplete="off"><button class="primary">Enviar</button></form></dialog>
+<dialog id="sos" aria-labelledby="sosT"><div class="dhead"><h3 id="sosT">🆘 Emergencia</h3><button type="button" id="sosX">Cerrar</button></div><p><b>Si hay dolor de pecho, desmayo o falta de aire, deja de entrenar y llama primero al 131.</b></p><a class="sosb" href="tel:131">📞 Llamar al 131 (SAMU)</a><a class="primary" id="sosCall" hidden>📞 Llamar a mi coach</a><p id="sosNo"><small></small></p><div id="sosAvisar"><textarea id="sosTxt" class="f" maxlength="500" rows="2" placeholder="¿Qué te pasa? (opcional)" aria-label="Qué te pasa"></textarea><button type="button" id="sosSend">Enviar aviso urgente a mi coach</button></div><p><small id="sosMsg" role="status"></small></p></dialog>
+<button type="button" class="primary" id="fab" hidden>💬 Chat</button>
 <dialog id="aRut" aria-labelledby="aRutT"><div class="dhead"><h3 id="aRutT"></h3><button type="button" id="aRutX">Cerrar</button></div><div id="adminEd"></div></dialog>
 <dialog id="reset" aria-labelledby="resetT"><form id="resetF" class="ed"><h3 id="resetT">Crea tu nueva contraseña</h3><input type="password" id="np" class="f" placeholder="Nueva contraseña (mínimo 8)" aria-label="Nueva contraseña" autocomplete="new-password"><input type="password" id="np2" class="f" placeholder="Repite la contraseña" aria-label="Repite la contraseña" autocomplete="new-password"><p class="err" id="npMsg" role="alert"></p><button class="primary">Guardar contraseña</button></form></dialog>
 <dialog id="anim" style="border:0;border-radius:20px;padding:24px;width:min(92vw,380px);background:var(--card);color:var(--ink)"><form method="dialog"><h3 id="aT"></h3><div id="aS"></div><p id="aP"></p><button class="primary wide">Cerrar</button></form></dialog>
@@ -356,6 +366,7 @@ async function enter(uid,hola){
  $('ownerBtn').hidden=!esDueno;pintarMant();
  const n=me.full_name||me.email;greet('Hola, '+n);show(roles[me.role]);
  if(me.role==='admin')return loadAdmin();
+ enVivo();
  if(me.role==='coach')return loadCoach();
  if(hola){$('helloText').textContent='¡Hola, '+n+'!';$('hello').showModal()}
  await editor($('myEd'),me.id,renderRoutine);loadClient();loadNews()}
@@ -428,9 +439,7 @@ async function loadClient(){
  savedToday=logs.some(l=>fecha(l.created_at)===fecha(Date.now()));
  $('hist').replaceChildren(...logs.map(l=>el('p',fecha(l.created_at)+': '+l.summary)));if(!logs.length)$('hist').textContent='Aún no hay sesiones.';
  const de_coach=msgs.filter(m=>m.sender_id!==me.id);
- uLogs=logs;uNuevos=de_coach.filter(m=>!m.read_at).length;inicioU();
- $('recados').replaceChildren(...de_coach.map(m=>{const d=el('div'),b=el('button',m.read_at?'Recibido ✓':'Marcar como recibido',m.read_at?'':'primary');b.type='button';b.disabled=!!m.read_at;b.onclick=async()=>{await q(sb.from('messages').update({read_at:new Date().toISOString()}).eq('id',m.id));loadClient()};d.append(el('p',fecha(m.created_at)+': '+m.body),b);return d}));
- if(!de_coach.length)$('recados').textContent='No tienes mensajes por ahora.'}
+ uLogs=logs;uNuevos=de_coach.filter(m=>!m.read_at).length;pintaFab();inicioU()}
 $('save').onclick=async()=>{const say=t=>$('vmsg').textContent=t;
  if(!done())return say('Marca al menos una serie para guardar.');
  const f=$('vfile').files[0];if(!f||!f.type.startsWith('video/'))return say('Adjunta el video de esta sesión para guardarla.');
@@ -443,9 +452,9 @@ $('save').onclick=async()=>{const say=t=>$('vmsg').textContent=t;
  catch(e){fallo('Falló al guardar la sesión o subir el video',e);say('No se pudo guardar. Intenta de nuevo.')}finally{$('save').disabled=false}};
 let uRuts=[],uLogs=[],uNuevos=0,saludo='Inicio';
 function irU(v){document.querySelectorAll('#client nav button').forEach(x=>{const on=x.dataset.v===v;x.setAttribute('aria-pressed',on);$(x.dataset.v).hidden=!on;if(on&&v==='vPer')perfil($('vPer'),false);if(on)$('hi').textContent=v==='vHoy'?saludo:x.textContent});$('day').hidden=v!=='vHoy';scrollTo(0,0)}
-$('client').addEventListener('click',e=>{const b=e.target.closest('nav button,#uStats button');if(b)irU(b.dataset.v)});
+$('client').addEventListener('click',e=>{const b=e.target.closest('nav button,#uStats button');if(!b)return;if(b.dataset.v==='chat')abreChat(me.id);else irU(b.dataset.v)});
 function inicioU(){const lunes=new Date();lunes.setHours(0,0,0,0);lunes.setDate(lunes.getDate()-hoy()+1);
- $('uStats').replaceChildren(...[['Sesiones esta semana',uLogs.filter(l=>new Date(l.created_at)>=lunes).length,'vHist'],['Días de entreno',new Set(uRuts.flatMap(r=>r.days||[])).size,'vRut'],['Mensajes nuevos',uNuevos,'vHoy'],['Videos enviados',uLogs.filter(l=>l.video_url).length,'vHist']].map(([t,n,v])=>{const x=el('button',t);x.type='button';x.dataset.v=v;x.append(el('span',n,'num'));return x}));
+ $('uStats').replaceChildren(...[['Sesiones esta semana',uLogs.filter(l=>new Date(l.created_at)>=lunes).length,'vHist'],['Días de entreno',new Set(uRuts.flatMap(r=>r.days||[])).size,'vRut'],['Mensajes nuevos',uNuevos,'chat'],['Videos enviados',uLogs.filter(l=>l.video_url).length,'vHist']].map(([t,n,v])=>{const x=el('button',t);x.type='button';x.dataset.v=v;x.append(el('span',n,'num'));return x}));
  const rs=uRuts.filter(r=>r.days?.includes(hoy()));
  $('hoyU').replaceChildren(...rs.map(r=>{const d=el('div',null,'fila'),m=el('div'),x=el('button','Empezar','primary');x.type='button';x.onclick=()=>verRutina(r.id);m.append(el('b',r.title),el('small',(r.exercises||[]).length+' ejercicios'+(savedToday?' · Sesión guardada ✓':'')));d.append(m,x);return d}));
  if(!rs.length)$('hoyU').textContent='Hoy no tienes rutina programada. En “Rutina” puedes elegir una.'}
@@ -469,7 +478,8 @@ const names=grupos.flatMap(g=>g[1]);
 const rows=a=>a.map(t=>`<div class="row"><span></span><span>${t}</span></div>`).join('');
 let people=[],logs=[],msgs=[],ruts=[],abierto='';
 const nombre=id=>{const p=people.find(x=>x.id===id);return p?p.full_name||p.email:''};
-const ayuda=id=>msgs.filter(m=>m.user_id===id&&m.sender_id===id&&!m.read_at);
+const ayuda=id=>msgs.filter(m=>m.user_id===id&&m.sender_id===id&&m.urgent&&!m.read_at);
+const nuevos=id=>msgs.filter(m=>m.user_id===id&&m.sender_id===id&&!m.urgent&&!m.read_at).length;
 const inicial=t=>el('span',(t||'?').trim().charAt(0).toUpperCase(),'ava');
 function irA(c,id){if(c==='Rut'&&id){$('selC').value=id;pickClient()}if(c==='Cli'&&id){abierto=id;$('newC').value='';$('clients').replaceChildren(...people.map(card));filtrar()}go(c);scrollTo(0,0)}
 function linea(p,detalle,texto,fn){const d=el('div',null,'fila'),m=el('div'),b=el('button',texto);b.type='button';b.onclick=fn;m.append(el('b',nombre(p.id)),el('small',detalle));d.append(inicial(nombre(p.id)),m,b);return d}
@@ -486,30 +496,33 @@ async function loadCoach(){
  const [a,b,c]=await Promise.all([q(sb.from('workout_logs').select('*').in('user_id',ids).order('created_at',{ascending:false}).limit(100)),q(sb.from('messages').select('*').in('user_id',ids).order('created_at',{ascending:false}).limit(200)),q(sb.from('routines').select('id,user_id,title,days').in('user_id',ids))]);
  logs=a;msgs=b;ruts=c;
  $('coachEd').cambio=async()=>{ruts=await q(sb.from('routines').select('id,user_id,title,days').in('user_id',ids));stats()};
- $('clients').replaceChildren(...people.map(card));filtrar();stats();
- const h=people.filter(p=>ayuda(p.id).length);$('alert').textContent=h.length?'Necesitan ayuda: '+h.map(p=>nombre(p.id)).join(', ')+'. Revisa en Clientes.':'';
+ stats();pintaCoach();
  $('inbox').replaceChildren(...logs.filter(l=>l.video_url).map(video));if(!$('inbox').children.length)$('inbox').textContent='Cuando un cliente envíe un video, aparecerá aquí.';
  $('prog').replaceChildren(...logs.map(l=>el('p',`${nombre(l.user_id)}, ${fecha(l.created_at)}: ${l.summary}`)));if(!logs.length)$('prog').textContent='Sin sesiones todavía.';
  const prev=$('selC').value;$('selC').replaceChildren(...people.map(p=>new Option(nombre(p.id),p.id)));if(people.some(p=>p.id===prev))$('selC').value=prev;
  pickClient()}
+function pintaCoach(){
+ const abiertos=new Set([...$('clients').children].map((d,i)=>d.open&&d.dataset.id));
+ $('clients').replaceChildren(...people.map(p=>{const d=card(p);if(abiertos.has(p.id))d.open=true;return d}));filtrar();
+ const h=people.filter(p=>ayuda(p.id).length);$('alert').textContent=h.length?'🚨 Emergencia: '+h.map(p=>nombre(p.id)).join(', ')+'. Llama o escribe ahora; el detalle está en Clientes.':'';
+ const ult=id=>msgs.find(m=>m.user_id===id);
+ $('chatList').replaceChildren(...[...people].sort((a,b)=>(ult(b.id)?.created_at||'').localeCompare(ult(a.id)?.created_at||'')).map(p=>{const m=ult(p.id),n=nuevos(p.id)+ayuda(p.id).length,d=linea(p,m?(m.sender_id===me.id?'Tú: ':'')+m.body.slice(0,60):'Sin mensajes todavía',n?`💬 ${n} nuevo${n>1?'s':''}`:'Chat',()=>abreChat(p.id));if(n)d.querySelector('button').className='primary';return d}));
+ if(!people.length)$('chatList').textContent='No tienes clientes asignados.'}
 function pickClient(){const id=$('selC').value;if(id)editor($('coachEd'),id);else $('coachEd').textContent='No tienes clientes asignados. Pide al administrador que te los asigne.'}
 $('selC').onchange=pickClient;
 function video(l){const d=el('div'),b=el('button','Ver video');b.type='button';b.onclick=async()=>{const {signedUrl}=await q(sb.storage.from('videos').createSignedUrl(l.video_url,3600)),v=el('video');v.src=signedUrl;v.controls=v.playsInline=true;v.style.cssText='width:100%;max-height:360px';b.replaceWith(v)};d.append(el('p',nombre(l.user_id)+', '+fecha(l.created_at)),b);return d}
-function card(p){const d=el('details',null,'panel card cli'),add=(t,x,c)=>{const e=el(t,x,c);d.append(e);return e},mias=logs.filter(l=>l.user_id===p.id),h=ayuda(p.id);
+function card(p){const d=el('details',null,'panel card cli');d.dataset.id=p.id;const add=(t,x,c)=>{const e=el(t,x,c);d.append(e);return e},mias=logs.filter(l=>l.user_id===p.id),h=ayuda(p.id);
  const sum=add('summary'),info=el('div');info.append(el('b',nombre(p.id)),el('small',mias.length?'Última sesión: '+fecha(mias[0].created_at):'Sin sesiones todavía'));
- sum.append(inicial(nombre(p.id)),info,el('span',h.length?'Necesita ayuda':vencido(p)?'Vencido':'Activo','tag '+(h.length||vencido(p)?'bad':'admin')));
- const ir=add('button','📅 Ver semana y rutinas','primary');ir.type='button';ir.onclick=()=>irA('Rut',p.id);
+ sum.append(inicial(nombre(p.id)),info,el('span',h.length?'Emergencia':nuevos(p.id)?'Mensaje nuevo':vencido(p)?'Vencido':'Activo','tag '+(h.length||vencido(p)?'bad':'admin')));
+ const ir=add('button','📅 Ver semana y rutinas','primary');ir.type='button';ir.onclick=()=>irA('Rut',p.id);const ch=add('button','💬 Chat');ch.type='button';ch.onclick=()=>abreChat(p.id);
  add('h4','Plan');add('p',p.is_free?'Acceso libre.':vencido(p)?'Plan vencido: acceso bloqueado.':'Plan activo hasta '+fecha(p.plan_until));add('small',p.email);add('br');
  const plan=(t,until,free)=>{const b=add('button',t);b.type='button';b.onclick=async()=>{await q(sb.rpc('set_plan',{client:p.id,until,free}));abierto=p.id;loadCoach()}};
  const base=Math.max(+new Date(p.plan_until||0),Date.now()),mes=new Date(Date.now()+30*864e5).toISOString();
  plan(p.is_free?'Volver al plan mensual':'Dejar acceso libre',p.is_free?mes:p.plan_until,!p.is_free);
  if(!p.is_free){plan('Pago recibido: renovar 30 días',new Date(base+30*864e5).toISOString(),false);if(!vencido(p))plan('Bloquear ahora',new Date().toISOString(),false)}
  add('h4','Últimas sesiones');mias.slice(0,5).forEach(l=>add('p',fecha(l.created_at)+': '+l.summary));if(!mias.length)add('p','Sin sesiones todavía.');
- if(h.length)add('h4','Pide ayuda');
+ if(h.length)add('h4','🚨 Emergencia');
  h.forEach(m=>{add('p','Mensaje: '+m.body);const ul=add('ul');reco(m.body).forEach(r=>ul.append(el('li',r)));const b=add('button','Marcar como resuelto');b.type='button';b.onclick=async()=>{await q(sb.from('messages').update({read_at:new Date().toISOString()}).eq('id',m.id));abierto=p.id;loadCoach()}});
- add('h4','Mensajes');msgs.filter(m=>m.user_id===p.id&&m.sender_id!==p.id).forEach(m=>add('p',`${fecha(m.created_at)}: ${m.body} (${m.read_at?'Recibido ✓':'Pendiente'})`));
- const f=add('form');f.className='find';const inp=el('input');inp.type='text';inp.maxLength=1000;inp.placeholder='Escribe un mensaje';inp.setAttribute('aria-label',inp.placeholder);f.append(inp,el('button','Enviar mensaje','primary'));
- f.onsubmit=async e=>{e.preventDefault();const body=inp.value.trim();if(!body)return;await q(sb.from('messages').insert({user_id:p.id,body}));abierto=p.id;loadCoach()};
  d.open=abierto===p.id;return d}
 // admin
 let all=[],aLog=[],aMes=[];
@@ -518,7 +531,7 @@ const rolNombre={user:'Cliente',coach:'Coach',admin:'Admin'};
 const dias=u=>Math.ceil((new Date(u.plan_until)-Date.now())/864e5);
 const porVencer=u=>u.role==='user'&&!u.is_free&&!vencido(u)&&dias(u)<=7;
 const estados={nocoach:u=>u.role==='user'&&!u.coach_id,soon:porVencer,expired:u=>u.role==='user'&&vencido(u),free:u=>u.is_free};
-const consultas=()=>aMes.filter(m=>m.sender_id===m.user_id&&!m.read_at);
+const consultas=()=>aMes.filter(m=>m.sender_id===m.user_id&&m.urgent&&!m.read_at);
 const boton=(t,fn,cls)=>{const b=el('button',t,cls);b.type='button';b.onclick=async()=>{b.disabled=true;try{await fn()}finally{b.disabled=false}};return b};
 const opciones=l=>{const s=el('select',null,'f');l.forEach(([v,t])=>s.append(new Option(t,v)));return s};
 const listaCoaches=()=>[['','(ninguno)'],...all.filter(u=>u.role==='coach').map(c=>[c.id,c.full_name||c.email])];
@@ -620,10 +633,6 @@ $('rem').onclick=async()=>{if(timer){clearInterval(timer);timer=0;$('rem').textC
  let p='';try{p=await Notification.requestPermission()}catch(e){}
  $('note').textContent=p==='granted'?'Activados. Deja la app abierta para recibirlos.':'Activados solo dentro de la app: este navegador no permite notificaciones aquí.'};
 $('every').onchange=()=>{if(timer){clearInterval(timer);timer=setInterval(remind,$('every').value*60000)}};
-$('ask').onclick=async()=>{const body=$('msg').value.trim();if(!body){$('sent').textContent='Escribe qué necesitas.';return}
- await q(sb.from('messages').insert({user_id:me.id,body}));$('msg').value='';
- const urgente=/pecho|mareo|desmay|respirar|ahog|palpit/i.test(body)?' Detén el entrenamiento. Si tienes dolor de pecho, desmayo o falta de aire, llama al 131 (SAMU).':'';
- $('sent').textContent=(me.coach_id?'Enviado a tu entrenador.':'Aún no tienes entrenador asignado.')+urgente};
 function lib(){const q=limpio($('q').value);$('lib').innerHTML=grupos.map(([g,l])=>{const f=limpio(g).includes(q)?l:l.filter(n=>limpio(n).includes(q));return f.length?`<details class="card"${q?' open':''}><summary><b>${g}</b> (${f.length})</summary>${f.map(n=>`<div class="row"><span></span><span>${n}</span>${link(n)}</div>`).join('')}</details>`:''}).join('')||'<p>Sin resultados. Prueba con otra palabra.</p>'}
 function go(c){document.querySelectorAll('#side [data-c]').forEach(b=>{const on=b.dataset.c===c;b.setAttribute('aria-pressed',on);$('c'+b.dataset.c).hidden=!on;if(on)$('hiC').textContent=b.textContent});}
 $('coach').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;go(b.dataset.c);if(b.dataset.c==='Per')perfil($('cPer'),true)});
@@ -728,20 +737,21 @@ async function dibujar(cv,d){const x=cv.getContext('2d'),W=cv.width=1080,H=cv.he
 async function perfil(box,coach){
  box.textContent='Cargando…';
  const [c,logs]=await Promise.all([q(sb.from('cards').select('*').eq('user_id',me.id).maybeSingle()),coach?[]:q(sb.from('workout_logs').select('records').eq('user_id',me.id).order('created_at',{ascending:false}).limit(500))]);
- const d={photo:c?.photo||null,headline:c?.headline||'',bio:c?.bio||'',contact:c?.contact||'',manual:c?.records||[]};
+ const d={photo:c?.photo||null,headline:c?.headline||'',bio:c?.bio||'',contact:c?.contact||'',phone:c?.phone||'',manual:c?.records||[]};
  const tabla=()=>{const m={};[...logs.flatMap(l=>l.records||[]).map(o=>({...o})),...d.manual.map(o=>({...o,propio:true}))].forEach(o=>{if(mejor(m[o.e],o))m[o.e]=o});return Object.values(m).sort((a,b)=>(!!b.propio-!!a.propio)||b.kg-a.kg)};
  const panel=(titulo,...n)=>{const p=el('div',null,'panel card ed');p.append(el('h3',titulo),...n);return p};
  const campo=(t,v,max,ph)=>{const l=el('label',t),i=el(max>100?'textarea':'input',null,'f');i.value=v;i.maxLength=max;i.placeholder=ph;l.append(i);return [l,i]};
  const [lN,iN]=campo('Nombre',me.full_name||'',60,'Tu nombre'),[lH,iH]=campo(coach?'Especialidad':'Tu lema',d.headline,60,coach?'Ej: Fuerza e hipertrofia':'Ej: Constancia ante todo'),[lB,iB]=campo('Sobre ti',d.bio,200,'Ej: 5 años entrenando personas en Temuco'),[lC,iC]=campo('Contacto (saldrá en la imagen)',d.contact,60,'Ej: Instagram @tuusuario');
+ const [lT,iT]=campo('Teléfono para emergencias (solo lo ven tus clientes; no sale en la tarjeta)',d.phone,20,'Ej: +56 9 1234 5678');iT.type='tel';
  const foto=el('div',null,'foto'),file=el('input'),ver=()=>{const i=d.photo?el('img'):inicial(me.full_name||me.email);if(d.photo){i.src=d.photo;i.alt='Tu foto de perfil'}foto.replaceChildren(i,file)};file.type='file';file.accept='image/*';file.setAttribute('aria-label','Elegir foto de perfil');ver();
  const msg=el('small');msg.setAttribute('role','status');
  const cv=el('canvas',null,'tarjeta');cv.setAttribute('role','img');cv.setAttribute('aria-label','Vista previa de tu tarjeta');let blob=null;
  const pinta=async()=>{blob=null;await dibujar(cv,{coach,name:iN.value.trim(),headline:iH.value.trim(),bio:iB.value.trim(),contact:iC.value.trim(),photo:d.photo,records:tabla(),sesiones:logs.length});cv.toBlob(b=>blob=b,'image/png')};
  const guardar=async()=>{const nombre=iN.value.trim();if(nombre&&nombre!==me.full_name){await q(sb.from('profiles').update({full_name:nombre}).eq('id',me.id));me.full_name=nombre}
-  await q(sb.from('cards').upsert({user_id:me.id,photo:d.photo,headline:iH.value.trim(),bio:iB.value.trim(),contact:iC.value.trim(),records:d.manual,updated_at:new Date().toISOString()}));msg.textContent='Guardado ✓';await pinta()};
+  await q(sb.from('cards').upsert({user_id:me.id,photo:d.photo,headline:iH.value.trim(),bio:iB.value.trim(),contact:iC.value.trim(),phone:iT.value.trim(),records:d.manual,updated_at:new Date().toISOString()}));msg.textContent='Guardado ✓';await pinta()};
  file.onchange=async()=>{if(!file.files[0])return;try{d.photo=await reducir(file.files[0])}catch(e){fallo('No se pudo leer la foto',e);msg.textContent='No se pudo usar esa foto. Prueba con un JPG o PNG.';return}ver();await guardar()};
  const btn=el('button','Guardar','primary');btn.type='button';btn.onclick=guardar;
- const datos=panel(coach?'Datos de entrenador':'Mis datos',foto,lN,lH,...(coach?[lB,lC]:[]),btn,msg);
+ const datos=panel(coach?'Datos de entrenador':'Mis datos',foto,lN,lH,...(coach?[lB,lC,lT]:[]),btn,msg);
  const bloques=[datos];
  if(!coach){const lista=el('div'),form=el('div',null,'nuevo'),[e,k,r]=[['Ejercicio','text'],['Kilos','number'],['Reps','number']].map(([t,y])=>{const i=el('input',null,'f');i.type=y;i.placeholder=t;i.setAttribute('aria-label',t);form.append(i);return i});e.setAttribute('list','exList');e.maxLength=60;k.min=r.min=1;
   const add=el('button','＋ Agregar récord','add');add.type='button';form.append(add);
@@ -754,6 +764,43 @@ async function perfil(box,coach){
  down.onclick=bajar;share.onclick=async()=>{if(!blob)return;const f=new File([blob],nombreArchivo,{type:'image/png'});if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],title:'Newen ka Kimün'})}catch(e){if(e.name!=='AbortError')bajar()}}else{bajar();msg.textContent='Este equipo no permite compartir directo: la imagen se descargó.'}};
  bloques.push(panel(coach?'Mi tarjeta de entrenador':'Mi tarjeta',cv,share,down));
  box.replaceChildren(...bloques);await pinta()}
+
+// chat en vivo y emergencias
+let chatId=null,coachDe=null,canal=null,reloj=0,ultimoChat='';
+const hora=t=>new Date(t).toLocaleString('es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+function pintaFab(){const c=me?.role==='user'&&!!coachDe;$('fab').hidden=!c;$('openChat').hidden=!c;$('fab').textContent=uNuevos?`💬 Chat (${uNuevos})`:'💬 Chat'}
+async function pintaChat(abajo){const id=chatId;if(!id)return;
+ const {data,error}=await sb.from('messages').select('*').eq('user_id',id).order('created_at',{ascending:false}).limit(100);if(error||id!==chatId)return;
+ const l=$('chatL'),firma=id+data.map(m=>m.id+(m.read_at?1:0)).join();
+ if(firma!==ultimoChat){ultimoChat=firma;const fin=abajo||l.scrollHeight-l.scrollTop-l.clientHeight<60;
+  l.replaceChildren(...[...data].reverse().map(m=>{const yo=m.sender_id===me.id,d=el('div',m.body,'bur'+(yo?' yo':'')+(m.urgent?' urg':''));d.append(el('small',hora(m.created_at)+(yo?(m.read_at?' · Leído ✓✓':' · Enviado ✓'):'')));return d}));
+  if(!data.length)l.textContent='Todavía no hay mensajes. Escribe el primero.';if(fin)l.scrollTop=l.scrollHeight}
+ const porLeer=data.filter(m=>m.sender_id!==me.id&&!m.read_at&&!m.urgent).map(m=>m.id);
+ if(porLeer.length&&!document.hidden&&$('chat').open){await sb.from('messages').update({read_at:new Date().toISOString()}).in('id',porLeer);vivo()}}
+function abreChat(id){chatId=id;ultimoChat='';$('chatL').textContent='Cargando…';$('chatI').value='';$('chatSos').hidden=me.role!=='user';
+ $('chatT').textContent=me.role==='user'?(coachDe?.name||'Tu entrenador'):nombre(id);if(!$('chat').open)$('chat').showModal();pintaChat(true)}
+$('chatX').onclick=()=>$('chat').close();$('chat').addEventListener('close',()=>{chatId=null});
+$('chatF').onsubmit=async e=>{e.preventDefault();const body=$('chatI').value.trim(),id=chatId;if(!body||!id)return;$('chatI').value='';
+ try{await q(sb.from('messages').insert({user_id:id,body}))}catch(x){$('chatI').value=body;return}await pintaChat(true);vivo()};
+function abreSos(){const tel=(coachDe?.phone||'').replace(/[^0-9+]/g,'');$('sosCall').hidden=!tel;if(tel)$('sosCall').href='tel:'+tel;
+ $('sosNo').firstChild.textContent=!coachDe?'Aún no tienes entrenador asignado.':tel?'':'Tu coach todavía no agregó su teléfono.';$('sosAvisar').hidden=!coachDe;$('sosMsg').textContent='';$('sos').showModal()}
+$('openSos').onclick=$('chatSos').onclick=abreSos;$('sosX').onclick=()=>$('sos').close();
+$('openChat').onclick=$('fab').onclick=()=>abreChat(me.id);
+$('sosSend').onclick=async()=>{const t=$('sosTxt').value.trim(),b=$('sosSend');b.disabled=true;
+ try{await q(sb.from('messages').insert({user_id:me.id,body:'🚨 Emergencia: '+(t||'necesito que me contactes.'),urgent:true}));$('sosTxt').value='';$('sosMsg').textContent='Aviso enviado. Puede que no lo vea de inmediato: si es grave, llama al 131.';pintaChat(true)}finally{b.disabled=false}};
+let espera=0;
+function vivo(){clearTimeout(espera);espera=setTimeout(async()=>{if(!me)return;
+ if(chatId)pintaChat();
+ if(me.role==='user'){const {data}=await sb.from('messages').select('sender_id,read_at').eq('user_id',me.id).is('read_at',null);if(data){uNuevos=data.filter(m=>m.sender_id!==me.id).length;pintaFab();inicioU()}}
+ else if(me.role==='coach'&&people.length){const {data}=await sb.from('messages').select('*').in('user_id',people.map(p=>p.id)).order('created_at',{ascending:false}).limit(200);
+  const f=l=>l.map(m=>m.id+(m.read_at?1:0)).join();if(data&&f(data)!==f(msgs)){msgs=data;pintaCoach()}}},250)}
+async function enVivo(){
+ if(me.role==='user'){try{const r=await sb.rpc('my_coach');coachDe=r.data?.[0]||null}catch(e){}
+  $('coachInfo').textContent=coachDe?coachDe.name:'Aún no tienes entrenador asignado.';pintaFab()}
+ if(me.role==='admin'||canal)return;
+ canal=sb.channel('mensajes').on('postgres_changes',{event:'*',schema:'public',table:'messages'},vivo).subscribe();
+ // respaldo por si la conexión en vivo se corta
+ reloj=setInterval(()=>{if(!document.hidden)vivo()},8000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)vivo()})}
 
 // mantenimiento
 let esDueno=false,mant={maintenance:false,message:''},entrarDueno=false,eventos=[];

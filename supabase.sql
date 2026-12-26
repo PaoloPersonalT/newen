@@ -366,3 +366,54 @@ do $$ begin
 end $$;
 create trigger audit after insert or update or delete on public.cards for each row execute function public.audit_change();
 create trigger maintenance before insert or update or delete on public.cards for each row execute function public.block_maintenance();
+
+-- chat en vivo y emergencias
+alter table public.messages add column urgent boolean not null default false;
+alter table public.cards add column phone text not null default '' check (char_length(phone) <= 20);
+alter publication supabase_realtime add table public.messages;
+
+create function public.my_coach() returns table(name text, phone text, photo text)
+language sql stable security definer set search_path = '' as $$
+  select coalesce(nullif(m.full_name,''),'Tu entrenador'), coalesce(k.phone,''), k.photo
+  from public.profiles c join public.profiles m on m.id = c.coach_id and m.role = 'coach'
+  left join public.cards k on k.user_id = m.id where c.id = auth.uid() $$;
+revoke execute on function public.my_coach() from public, anon;
+grant execute on function public.my_coach() to authenticated;
+
+create or replace function public.notify_change() returns trigger language plpgsql security definer set search_path = '' as $$
+declare target uuid; t text; b text; actor text; urgente boolean := false; propio boolean;
+begin
+  if tg_table_name = 'routines' then
+    target := case when tg_op = 'DELETE' then old.user_id else new.user_id end;
+  else
+    target := new.user_id; urgente := new.urgent;
+  end if;
+  propio := auth.uid() = target;
+  if auth.uid() is null or (propio and tg_table_name = 'routines') then return null; end if;
+  if propio then
+    select m.id into target from public.profiles c join public.profiles m on m.id = c.coach_id and m.role = 'coach' where c.id = auth.uid();
+  end if;
+  if target is null or not exists(select 1 from public.profiles where id = target) then return null; end if;
+  select coalesce(nullif(full_name, ''), case when propio then 'Tu cliente' else 'Tu entrenador' end) into actor from public.profiles where id = auth.uid();
+  if tg_table_name = 'routines' then
+    t := case tg_op when 'INSERT' then 'Nueva rutina' when 'UPDATE' then 'Rutina actualizada' else 'Rutina eliminada' end;
+    b := actor || case tg_op when 'INSERT' then ' te agregó la rutina «' when 'UPDATE' then ' actualizó tu rutina «' else ' eliminó la rutina «' end
+      || case when tg_op = 'DELETE' then old.title else new.title end || '»';
+  elsif urgente then
+    t := '🚨 Emergencia';
+    b := actor || ' pide que lo contactes ahora';
+  else
+    t := 'Nuevo mensaje';
+    b := actor || case when propio then ' te escribió' else ' te dejó un mensaje' end;
+  end if;
+  -- evita repetir el mismo aviso si se guarda varias veces seguidas (las emergencias siempre avisan)
+  if urgente or not exists(select 1 from public.notifications where user_id = target and body = b and read_at is null and created_at > now() - interval '2 minutes') then
+    insert into public.notifications(user_id, title, body) values (target, t, b);
+  end if;
+  return null;
+end $$;
+
+do $do$ declare d text; begin
+  select pg_get_functiondef('public.audit_change()'::regprocedure) into d;
+  execute replace(d, $a$'photo','records'$a$, $b$'photo','records','phone'$b$);
+end $do$;
