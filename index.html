@@ -653,9 +653,9 @@ cabeceras.forEach(c=>$('exG').append(new Option(c,c)));
 $('nuevo').onsubmit=e=>{e.preventDefault();const n=$('exN').value.trim();if(!n){$('exMsg').textContent='Escribe el nombre del ejercicio.';return}const t=$('exG').value+'\n'+n;if(!importar(t)){$('exMsg').textContent='Ese ejercicio ya está en el grupo.';return}try{localStorage.setItem('lista',(localStorage.getItem('lista')||'')+'\n'+t)}catch(e){}$('exN').value='';lib();stats();$('exMsg').textContent=n+' agregado a '+$('exG').value+'.'};
 // animaciones 3D (se cargan solo al abrir una)
 async function animar(n){const caja=$('aS');$('aT').textContent=n;caja.textContent='Cargando animación…';$('aP').textContent='';if(!$('anim').open)$('anim').showModal();
- try{const m=await import('./anim3d.js?v=2');if($('aT').textContent!==n||!$('anim').open)return;const d=m.mostrar(caja,n,$('anim'));
+ try{const m=await import('./anim3d.js?v=4');if($('aT').textContent!==n||!$('anim').open)return;const d=m.mostrar(caja,n,$('anim'));
   if(!d){caja.textContent='';$('aP').textContent='Aún no hay animación para este movimiento. Usa “Buscar video”.';return}
-  $('aP').textContent=d.c+'. Arrastra para girar. La técnica exacta revísala con tu entrenador.'}
+  $('aP').textContent=d.c+'. Arrastra para moverte, pellizca para acercar y toca dos veces para volver. La técnica exacta revísala con tu entrenador.'}
  catch(e){fallo('No se pudo mostrar la animación 3D',e);caja.textContent='';$('aP').textContent='No se pudo cargar la animación. Revisa tu conexión o usa “Buscar video”.'}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-anim]');if(b)animar(b.dataset.anim)});
 const frases=['Los tres pilares de un cuerpo saludable: dormir bien, alimentarte de forma saludable y entrenar con inteligencia.','El descanso también entrena: procura dormir de 7 a 9 horas.','Primero la técnica, después el peso.','La constancia vale más que un día perfecto.','Toma agua antes, durante y después de entrenar.','Calienta antes de exigirte: tus articulaciones lo agradecen.','Incluye verduras, frutas y una fuente de proteína en tu día.','Cansancio se supera con descanso. Si hay dolor, detente y avísale a tu entrenador.'];
