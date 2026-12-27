@@ -1,7 +1,7 @@
 // Animaciones 3D de Newen ka Kimün: un movimiento por ejercicio, con giro de 360°.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
-import { buscar } from './movimientos.js?v=4';
-import { V, ARRIBA, RAD, mat, M, G, malla, bola, tramo, cil, equipo } from './gym.js?v=4';
+import { buscar } from './movimientos.js?v=5';
+import { V, ARRIBA, RAD, mat, M, G, malla, bola, tramo, cil, equipo } from './gym.js?v=5';
 
 const L = { torso: .52, brazo: .29, ante: .27, muslo: .44, pierna: .43, hombro: .2, cadera: .1 };
 
@@ -63,7 +63,7 @@ function extremo(a, b, k) {
 }
 function postura(A, B, kA, kB, k, cruzado) {
   const o = { hip: vec(A.hip, B.hip, k) };
-  for (const x of ['p', 'y', 'r', 'cur', 'tw', 'cab', 'cz', 'hombros']) o[x] = num(A[x] || 0, B[x] || 0, k);
+  for (const x of ['p', 'y', 'r', 'cur', 'tw', 'cab', 'cz', 'hombros', 'prot']) o[x] = num(A[x] || 0, B[x] || 0, k);
   o.a = [extremo(A.aI || A.a, B.aI || B.a, kA), extremo(A.aD || A.a, B.aD || B.a, kB)];
   o.l = [extremo(A.lI || A.l, B.lI || B.l, cruzado ? kB : kA), extremo(A.lD || A.l, B.lD || B.l, cruzado ? kA : kB)];
   return o;
@@ -76,7 +76,7 @@ function esqueleto(o) {
   const pecho = medio.clone().addScaledVector(up, L.torso / 2);
   const qc = q2.clone().multiply(e(o.cab || 0, -(o.tw || 0) * .6, 0)), cuello = V(0, 1, 0).applyQuaternion(qc);
   const lados = [1, -1].map((s, i) => {
-    const hom = pecho.clone().addScaledVector(lat, s * L.hombro).addScaledVector(up, -.02 + (o.hombros || 0));
+    const hom = pecho.clone().addScaledVector(lat, s * L.hombro).addScaledVector(up, -.02 + (o.hombros || 0)).addScaledVector(fwd, o.prot || 0);
     const a = o.a[i], dir = d => lat.clone().multiplyScalar(s * d[0]).addScaledVector(up, d[1]).addScaledVector(fwd, d[2]).normalize();
     let codo, mano;
     if (a.t) [codo, mano] = ik(hom, V(s * a.t[0], a.t[1], a.t[2]), L.brazo, L.ante, dir(a.polo || [.5, -.3, -1]));
@@ -137,7 +137,7 @@ export function fotograma(d, t) {
 const listo = o => o.a ? o : postura(o, o, 0, 0, 0);
 export function montar(d) {
   const s = escenaBase(), yo = personaje(s), grupo = new THREE.Group(); s.add(grupo);
-  const eqs = (d.eq || []).map(e => equipo(grupo, e)).filter(Boolean);
+  const eqs = (d.eq || []).map(e => { const g = new THREE.Group(); g.name = Array.isArray(e) ? e[0] : e; grupo.add(g); return equipo(g, e) }).filter(Boolean);
   const pintar = t => { const j = esqueleto(listo(fotograma(d, t))); yo(j); eqs.forEach(f => f(j, t)) };
   // encuadre: la persona con algo de máquina alrededor (se puede alejar con los dedos)
   const persona = new THREE.Box3(), todo = new THREE.Box3();
@@ -149,7 +149,7 @@ export function montar(d) {
   const cam = new THREE.PerspectiveCamera(30, 1, .05, 40), dist = radio / Math.sin(15 * RAD) * .93 * (d.zoom || 1);
   const mira = d.zoom ? centro.clone().setY(1.46) : centro;
   const mirar = (ang, alt = d.elev ?? 16, zoom = 1) => { const el = alt * RAD, r = dist / zoom; cam.position.set(mira.x + Math.sin(ang) * Math.cos(el) * r, Math.max(.08, mira.y + Math.sin(el) * r), mira.z + Math.cos(ang) * Math.cos(el) * r); cam.lookAt(mira) };
-  return { escena: s, cam, pintar, mirar };
+  return { escena: s, cam, pintar, mirar, grupo, huesos: t => esqueleto(listo(fotograma(d, t))) };
 }
 // gira sola hasta que la persona la toca; después queda como la deje
 export function control(lienzo, inicio) {

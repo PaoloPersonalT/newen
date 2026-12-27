@@ -55,8 +55,12 @@ function torre(g, x, z, alto, ref, rot = 0) {
   const placa = y => bloque(t, M.placa, [0, y, 0], [.27, .038, .12], .008);
   for (let i = 0; i < 6; i++) placa(.075 + i * .043);
   const movil = grupo(t); for (let i = 6; i < 13; i++) movil.add(placa(.075 + i * .043));
+  for (let i = 6; i < 13; i++) movil.add(bloque(t, M.tela, [-.09, .075 + i * .043, .062], [.035, .012, .004], .001));
   movil.add(bloque(t, M.amarillo, [0, .333, .066], [.045, .018, .02], .004));
   const c = linea(t); polea(t, [0, alto - .07, 0]);
+  bloque(t, M.acero, [0, alto + .045, 0], [.46, .05, .14], .014); bloque(t, M.rojo, [0, alto + .045, .072], [.3, .022, .008], .002); [-1, 1].forEach(s => { bloque(t, M.goma, [s * .2, .012, .11], [.07, .024, .07], .008); bloque(t, M.goma, [s * .2, .012, -.11], [.07, .024, .07], .008); [.1, alto - .02].forEach(y => disco(t, M.cromo, .014, .012, [s * .19, y, .033], 'z', 12)) });
+  [-.05, .05].forEach(x => bloque(t, M.acero, [x, alto - .07, 0], [.012, .13, .05], .003));
+  for (let i = 0; i < 6; i++) bloque(t, M.tela, [-.09, .075 + i * .043, .062], [.035, .012, .004], .001);
   let r0 = null;
   const mover = j => { const p = ref(j); r0 ||= p.clone(); const h = Math.min(Math.max(0, alto - .85), p.distanceTo(r0) * .65); movil.position.y = h; c(V(0, .6 + h, 0), V(0, alto - .07, 0)) };
   return { mover, cima: V(x, alto - .02, z) };
@@ -73,15 +77,15 @@ export function equipo(g, def) {
     case 'barra': case 'ez': case 'barraCorta': { const b = barra(g, tipo === 'barra' ? 1.6 : tipo === 'ez' ? 1.08 : .7, tipo === 'barraCorta' ? .075 : tipo === 'ez' ? .11 : .17, tipo === 'ez');
       return j => { b.position.copy(medio(j)); orientar(b, mano(j, 1), mano(j, 0)) } }
     case 'barraEspalda': { const b = barra(g, 1.7, .19); return j => { b.position.copy(j.pecho).addScaledVector(j.fwd, -.135).addScaledVector(j.up, .03); b.quaternion.setFromUnitVectors(EX, j.lat) } }
-    case 'barraCadera': { const b = barra(g, 1.6, .18); const c = linea(g, M.cojin, .045); return j => { b.position.copy(j.cadera).addScaledVector(j.fwd, .15); c(b.position.clone().add(V(-.18, 0, 0)), b.position.clone().add(V(.18, 0, 0))) } }
-    case 'mancuernas': case 'mancuernasNeutro': case 'mancuernaD': case 'mancuernaI': { const m = (tipo === 'mancuernaD' ? [1] : tipo === 'mancuernaI' ? [0] : [0, 1]).map(i => [i, mancuerna(g)]);
-      return j => m.forEach(([i, x]) => { x.position.copy(mano(j, i)); const l = j.lados[i]; const eje = tipo === 'mancuernasNeutro' ? l.mano.clone().sub(l.codo).cross(j.lat).normalize() : j.lat; x.quaternion.setFromUnitVectors(EX, eje.lengthSq() > .5 ? eje : j.fwd) }) }
-    case 'mancuernaCopa': { const x = mancuerna(g); x.rotation.z = Math.PI / 2; x.scale.setScalar(1.25); return j => { x.position.copy(medio(j)).addScaledVector(ARRIBA, -.04) } }
+    case 'barraCadera': { const b = barra(g, 1.6, .18); const c = linea(g, M.cojin, .045); return j => { b.position.copy(j.cadera).addScaledVector(j.fwd, .175).addScaledVector(j.up, .09); c(b.position.clone().add(V(-.18, 0, 0)), b.position.clone().add(V(.18, 0, 0))) } }
+    case 'mancuernas': case 'mancuernasNeutro': case 'mancuernaD': case 'mancuernaI': case 'mancuernaIN': { const m = (tipo === 'mancuernaD' ? [1] : tipo === 'mancuernaI' || tipo === 'mancuernaIN' ? [0] : [0, 1]).map(i => [i, mancuerna(g)]);
+      return j => m.forEach(([i, x]) => { x.position.copy(mano(j, i)); const l = j.lados[i]; let eje = tipo === 'mancuernaIN' ? j.fwd : j.lat; if (tipo === 'mancuernasNeutro') { const f = l.mano.clone().sub(l.codo).normalize(); eje = Math.abs(f.dot(j.lat)) > .7 ? j.fwd.clone().addScaledVector(f, -f.dot(j.fwd)) : f.cross(j.lat); eje.normalize() } x.quaternion.setFromUnitVectors(EX, eje) }) }
+    case 'mancuernaCopa': { const x = mancuerna(g); x.rotation.z = Math.PI / 2; x.scale.setScalar(1.15); return j => { x.position.copy(medio(j)).addScaledVector(j.fwd, -.045) } }
     case 'disco': { const x = grupo(g); disco(x, M.disco, .17, .045, [0, 0, 0], 'z'); aro(x, M.disco, .155, .016, [0, 0, 0], 'z'); aro(x, M.rojo, .105, .008, [0, 0, .024], 'z'); disco(x, M.cromo, .038, .055, [0, 0, 0], 'z'); return j => { x.position.copy(medio(j)) } }
     case 'rusa': { const x = pesaRusa(g); return j => { const l = medio(j); x.position.copy(l); x.quaternion.setFromUnitVectors(V(0, -1, 0), l.clone().sub(j.pecho).normalize()) } }
     case 'rusas': { const m = [pesaRusa(g), pesaRusa(g)]; return j => m.forEach((x, i) => x.position.copy(mano(j, i))) }
-    case 'mochila': { const x = grupo(g); bloque(x, M.azul, [0, -.15, 0], [.3, .24, .16], .05); bloque(x, M.goma, [0, -.18, .085], [.2, .12, .03], .014); aro(x, M.goma, .065, .013, [0, -.03, 0], 'z');
-      return j => { x.position.copy(p[0] === 'I' ? mano(j, 0) : medio(j)) } }
+    case 'mochila': { const x = grupo(g); bloque(x, M.azul, [0, -.11, 0], [.24, .18, .11], .045); bloque(x, M.goma, [0, -.13, .058], [.16, .09, .02], .009); aro(x, M.goma, .05, .011, [0, -.02, 0], 'z'); tubo(x, [-.08, -.035, .058], [.08, -.035, .058], .004, M.cromo);
+      const c = [linea(g, M.goma, .012), linea(g, M.goma, .012)]; return j => { x.position.copy(p[0] === 'I' ? mano(j, 0) : medio(j)); if (p[0] !== 'I') c.forEach((v, i) => v(mano(j, i), x.position.clone().add(V((i ? -1 : 1) * .1, -.05, 0)))) } }
 
     /* poleas: torre con placas, cable por las roldanas y agarre */
     case 'polea': { const [a, modo = 'ambas'] = p, doble = modo === 'doble';
@@ -108,11 +112,11 @@ export function equipo(g, def) {
     case 'palanca': { const [piv, en = 'mano'] = p, atras = piv[2] > 0 ? piv[2] + .28 : piv[2] - .28, alto = Math.max(piv[1] + .2, 1.45);
       const t = torre(g, 0, atras, alto, medio);
       const asas = [1, -1].map(s => { const x = s * piv[0]; tubo(g, [x, .04, piv[2]], [x, piv[1], piv[2]], .036); tubo(g, [x, .04, piv[2]], [x * .5, .04, atras], .03); tubo(g, [x, piv[1], piv[2]], [s * .19, Math.min(alto, piv[1] + .15), atras], .026);
-        disco(g, M.cromo, .062, .09, [x, piv[1], piv[2]], 'x'); disco(g, M.goma, .045, .105, [x, piv[1], piv[2]], 'x'); return { b: linea(g, M.acero, .03), k: linea(g, M.acero, .026), p: grupo(g), a: linea(g, en === 'codo' ? M.cojin : M.goma, en === 'codo' ? .06 : .024) } });
+        disco(g, M.cromo, .062, .09, [x, piv[1], piv[2]], 'x'); disco(g, M.goma, .045, .105, [x, piv[1], piv[2]], 'x'); disco(g, M.rojo, .024, .115, [x, piv[1], piv[2]], 'x'); bloque(g, M.goma, [x, .016, piv[2]], [.11, .032, .11], .01); return { b: linea(g, M.acero, .03), k: linea(g, M.acero, .026), p: grupo(g), a: linea(g, en === 'codo' ? M.cojin : M.goma, en === 'codo' ? .06 : .024) } });
       asas.forEach(a => disco(a.p, M.disco, .085, .04, [0, 0, 0]));
       tubo(g, [-piv[0], .04, piv[2]], [piv[0], .04, piv[2]], .03);
-      return j => { t.mover(j); asas.forEach((a, i) => { const s = i ? -1 : 1, o = V(s * piv[0], piv[1], piv[2]), h = en === 'codo' ? j.lados[i].codo.clone().add(V(s * .07, .03, 0)) : mano(j, i), d = h.clone().sub(o).normalize();
-        a.b(o, h); const c = o.clone().addScaledVector(d, -.22); a.k(o, c); a.p.position.copy(c); a.a(h.clone().add(V(0, -.07, 0)), h.clone().add(V(0, .07, 0))) }) } }
+      return j => { t.mover(j); asas.forEach((a, i) => { const s = i ? -1 : 1, o = V(s * piv[0], piv[1], piv[2]), h = en === 'codo' ? j.lados[i].codo.clone().add(V(s * .1, .05, 0)) : mano(j, i), d = h.clone().sub(o).normalize();
+        a.b(o, h); const c = o.clone().addScaledVector(d, -.22); a.k(o, c); a.p.position.copy(c); const f = mano(j, i).clone().sub(j.lados[i].codo).normalize(), eje = (en !== 'codo' && Math.abs(f.y) > .6 ? j.fwd.clone().addScaledVector(f, -f.dot(j.fwd)).normalize() : V(0, 1, 0)).multiplyScalar(.07); a.a(h.clone().sub(eje), h.clone().add(eje)) }) } }
     case 'maqPierna': { // extensión y curl: eje en la rodilla, rodillo en el tobillo y placas al costado
       const [des = [0, 0, 0], lado = .62] = p; let listo = null;
       return j => { if (!listo) { const k = rodillas(j), t = torre(g, lado + .1, k.z - .2, 1.35, tobillos, Math.PI / 2);
@@ -143,16 +147,16 @@ export function equipo(g, def) {
       tubo(g, [-.44, y + .3, -.46], [.44, y + .3, -.46], .036); tubo(g, [-.44, .05, -.46], [.44, .05, -.46], .036); return null }
 
     /* bancos, apoyos y estructuras */
-    case 'banco': { const [y, z0, z1] = p, c = (z0 + z1) / 2, l = z1 - z0; bloque(g, M.cojin, [0, y - .045, c], [.31, .09, l], .035); bloque(g, M.acero, [0, y - .11, c], [.09, .04, l * .86]);
+    case 'banco': { const [y, z0, z1, dx = 0] = p, c = (z0 + z1) / 2, l = z1 - z0; g.position.x = dx; [-1, 1].forEach(s => tubo(g, [s * .15, y - .012, z0 + .035], [s * .15, y - .012, z1 - .035], .006, M.rojo)); [z0 + .09, z1 - .09].forEach(z => [-1, 1].forEach(s => disco(g, M.cromo, .016, .012, [s * .036, y - .2, z]))); bloque(g, M.cojin, [0, y - .045, c], [.31, .09, l], .035); bloque(g, M.acero, [0, y - .11, c], [.09, .04, l * .86]);
       [z0 + .09, z1 - .09].forEach(z => { tubo(g, [0, .045, z], [0, y - .11, z], .034); tubo(g, [-.22, .035, z], [.22, .035, z], .032); [-.22, .22].forEach(x => bola(g, M.goma, .037).position.set(x, .035, z)) }); tubo(g, [0, .12, z0 + .09], [0, .12, z1 - .09], .022); return null }
     case 'respaldo': { const [a, b] = p, A = V(...a), B = V(...b), d = B.clone().sub(A), l = d.length(), x = grupo(g); x.position.copy(A).addScaledVector(d, .5); x.quaternion.setFromUnitVectors(ARRIBA, d.normalize());
-      bloque(x, M.cojin, [0, 0, 0], [.3, l, .085], .035); bloque(x, M.acero, [0, 0, -.055], [.08, l * .8, .03]); tubo(g, [0, .045, x.position.z - .06], [0, x.position.y - .02, x.position.z - .04], .03); tubo(g, [-.2, .035, x.position.z - .06], [.2, .035, x.position.z - .06], .03); return null }
+      bloque(x, M.cojin, [0, 0, 0], [.3, l, .085], .035); [-1, 1].forEach(s => tubo(x, [s * .145, -l / 2 + .035, .034], [s * .145, l / 2 - .035, .034], .006, M.rojo)); bloque(x, M.acero, [0, 0, -.055], [.08, l * .8, .03]); tubo(g, [0, .045, x.position.z - .06], [0, x.position.y - .02, x.position.z - .04], .03); tubo(g, [-.2, .035, x.position.z - .06], [.2, .035, x.position.z - .06], .03); return null }
     case 'caja': { bloque(g, M.cojin, p[0], p[1], .035); return null }
     case 'madera': { const [pos, tam] = p; bloque(g, M.madera, pos, tam, .014); if (tam[1] > .3) { aro(g, M.maderaO, .06, .012, [pos[0] + tam[0] / 2 + .002, pos[1] + .06, pos[2]], 'x'); [-1, 1].forEach(s => bloque(g, M.maderaO, [pos[0], pos[1] + s * (tam[1] / 2 - .025), pos[2]], [tam[0] + .006, .03, tam[2] + .006], .008)) } return null }
     case 'vara': tubo(g, p[0], p[1], p[3] || .032, p[2] ? M.madera : M.acero); return null;
     case 'pared': { const [z] = p; const w = bloque(g, mat('#aab6c9', .95), [0, 1, z], [1.3, 2, .05]); w.castShadow = false; w.material.transparent = true; w.material.opacity = .45; return null }
-    case 'foam': { const [c] = p; disco(g, M.pelota, .09, .52, c, 'x'); [-.18, -.06, .06, .18].forEach(d => aro(g, M.azul, .09, .006, [c[0] + d, c[1], c[2]])); return null }
-    case 'silla': { const [z, y = .46] = p; bloque(g, M.madera, [0, y - .03, z], [.44, .055, .4], .016); [-1, 1].forEach(a => [-1, 1].forEach(b => tubo(g, [a * .19, .02, z + b * .17], [a * .19, y - .05, z + b * .17], .023, M.maderaO))); bloque(g, M.madera, [0, y + .32, z - .2], [.44, .2, .04], .016); [-1, 1].forEach(a => tubo(g, [a * .19, y, z - .2], [a * .19, y + .36, z - .2], .023, M.maderaO)); return null }
+    case 'foam': { const [c] = p; disco(g, M.pelota, .062, .52, c, 'x'); [-.18, -.06, .06, .18].forEach(d => aro(g, M.azul, .062, .006, [c[0] + d, c[1], c[2]])); return null }
+    case 'silla': { const [z, y = .46, r = -1] = p; bloque(g, M.madera, [0, y - .03, z], [.44, .055, .4], .016); [-1, 1].forEach(a => [-1, 1].forEach(b => tubo(g, [a * .19, .02, z + b * .17], [a * .19, y - .05, z + b * .17], .023, M.maderaO))); bloque(g, M.madera, [0, y + .32, z + r * .2], [.44, .2, .04], .016); [-1, 1].forEach(a => { tubo(g, [a * .19, y, z + r * .2], [a * .19, y + .36, z + r * .2], .023, M.maderaO); tubo(g, [a * .19, .16, z - .17], [a * .19, .16, z + .17], .014, M.maderaO) }); return null }
     case 'escalones': { [0, 1, 2].forEach(i => { bloque(g, M.madera, [0, .09 * (i + 1), .2 + i * .28], [.82, .18 * (i + 1), .28], .01); bloque(g, M.goma, [0, .18 * (i + 1) + .005, .09 + i * .28], [.8, .012, .05], .004) }); return null }
 
     /* cardio */
@@ -165,8 +169,8 @@ export function equipo(g, def) {
       for (let i = 0; i < (aire ? 10 : 5); i++) { const a = i * Math.PI * 2 / (aire ? 10 : 5); tubo(rueda, [0, 0, 0], [0, Math.cos(a) * rr, Math.sin(a) * rr], aire ? .022 : .01, aire ? M.acero : M.cromo) }
       const eje = V(0, .42, recl ? .46 : .08);
       tubo(g, [0, .1, -.34], [0, .1, zr + .1], .045); [-.34, zr + .1].forEach(z => { tubo(g, [-.27, .045, z], [.27, .045, z], .038); [-.27, .27].forEach(x => bola(g, M.goma, .045).position.set(x, .045, z)) });
-      tubo(g, [0, .1, .02], [0, .72, -.24], .04); tubo(g, eje, [0, .1, .1], .045); tubo(g, [0, .12, .12], [0, .92, .42], .04); tubo(g, [0, .5, .2], [0, rr + .05, zr], .028); disco(g, M.cromo, .08, .07, [eje.x, eje.y, eje.z]);
-      if (recl) { bloque(g, M.cojin, [0, .53, -.24], [.3, .085, .3], .035); const r = bloque(g, M.cojin, [0, .84, -.45], [.3, .56, .08], .035); r.rotation.x = -.3; tubo(g, [0, .1, -.3], [0, .5, -.25], .045) } else { bloque(g, M.cojin, [0, .755, -.25], [.15, .055, .26], .025); bloque(g, M.cojin, [0, .75, -.14], [.07, .045, .1], .02) }
+      if (!recl) tubo(g, [0, .1, .02], [0, .67, -.25], .035); tubo(g, eje, [0, .1, .1], .045); tubo(g, [0, .12, .12], [0, .92, .42], .04); tubo(g, [0, .5, .2], [0, rr + .05, zr], .028); disco(g, M.cromo, .08, .07, [eje.x, eje.y, eje.z]);
+      if (recl) { bloque(g, M.cojin, [0, .465, -.22], [.3, .085, .3], .035); const r = bloque(g, M.cojin, [0, .83, -.475], [.3, .56, .08], .035); r.rotation.x = -.3; tubo(g, [0, .1, -.3], [0, .5, -.25], .045) } else { bloque(g, M.cojin, [0, .695, -.26], [.15, .05, .24], .022); bloque(g, M.cojin, [0, .69, -.15], [.07, .04, .1], .018) }
       bloque(g, M.acero, [0, 1.07, .46], [.22, .13, .05], .02); bloque(g, M.pantalla, [0, 1.075, .43], [.15, .08, .01], .002);
       const b = [linea(g, M.cromo, .017), linea(g, M.cromo, .017)], ped = [bloque(g, M.goma, [0, 0, 0], [.11, .025, .14]), bloque(g, M.goma, [0, 0, 0], [.11, .025, .14])];
       const asas = aire ? [1, -1].map(() => [linea(g, M.acero, .026), linea(g, M.goma, .026)]) : (tubo(g, [-.24, 1.0, .38], [.24, 1.0, .38], .022, M.cromo), [-1, 1].forEach(s => tubo(g, [s * .14, 1.0, .38], [s * .24, 1.0, .38], .027, M.goma)), tubo(g, [0, .9, .42], [0, 1.02, .4], .03), null);
@@ -175,27 +179,27 @@ export function equipo(g, def) {
       const rueda = grupo(g, 0, .3, -.54); disco(rueda, M.placa, .23, .09, [0, 0, 0]); aro(rueda, M.acero, .23, .025, [0, 0, 0]); tubo(rueda, [.06, -.17, 0], [.06, .17, 0], .018, M.cromo);
       const l = [1, -1].map(() => ({ riel: linea(g, M.acero, .028), pie: bloque(g, M.goma, [0, 0, 0], [.14, .04, .34], .015), br: linea(g, M.acero, .024), asa: linea(g, M.goma, .026) }));
       return (j, t) => { rueda.rotation.x = t * 6; l.forEach((o, i) => { const s = i ? -1 : 1, q = j.lados[i].tob, m = mano(j, i); o.pie.position.copy(q).add(V(0, -.09, .04)); o.riel(V(s * .14, .3, -.54), q.clone().add(V(0, -.11, .2))); o.br(V(s * .26, .2, .5), m); o.asa(m.clone().add(V(0, -.06, 0)), m.clone().add(V(0, .14, 0))) }) } }
-    case 'escaladora': { const esc = []; for (let i = 0; i < 4; i++) { const e = grupo(g); bloque(e, M.goma, [0, 0, 0], [.56, .055, .26]); bloque(e, M.amarillo, [0, .03, -.11], [.56, .008, .03], .003); esc.push(e) }
+    case 'escaladora': { const esc = []; for (let i = 0; i < 3; i++) { const e = grupo(g); bloque(e, M.goma, [0, 0, 0], [.56, .055, .2]); bloque(e, M.amarillo, [0, .03, -.08], [.56, .008, .03], .003); for (let k = 0; k < 4; k++) bloque(e, M.placa, [0, .029, -.035 + k * .035], [.5, .004, .01], .001); esc.push(e) }
       [-1, 1].forEach(s => { bloque(g, M.acero, [s * .36, .24, .1], [.09, .46, 1.0], .035); tubo(g, [s * .36, .05, .6], [s * .36, 1.3, .52], .045); tubo(g, [s * .36, 1.18, .5], [s * .36, .9, -.3], .022, M.cromo); tubo(g, [s * .36, 1.07, .2], [s * .36, .98, -.08], .03, M.goma); tubo(g, [s * .36, .3, -.36], [s * .36, .9, -.3], .03) });
       tubo(g, [-.36, 1.3, .52], [.36, 1.3, .52], .034); bloque(g, M.acero, [0, 1.42, .52], [.34, .2, .07], .03); bloque(g, M.pantalla, [0, 1.43, .48], [.22, .11, .012], .002);
-      return (j, t) => esc.forEach((e, i) => { const u = ((i - t * 2) % 4 + 4) % 4; e.position.set(0, .06 + u * .17, -.3 + u * .22) }) }
+      return (j, t) => esc.forEach((e, i) => { const u = ((i - t * 2) % 3 + 3) % 3; e.position.set(0, .06 + u * .17, -.35 + u * .27) }) }
     case 'remoErg': { tubo(g, [0, .17, -.78], [0, .17, .7], .042, M.cromo); const v = grupo(g, 0, .36, .84); disco(v, M.acero, .24, .14, [0, 0, 0]); aro(v, M.cromo, .24, .018, [.07, 0, 0]); aro(v, M.cromo, .24, .018, [-.07, 0, 0]); const asp = grupo(v); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; tubo(asp, [.085, 0, 0], [.085, Math.cos(a) * .21, Math.sin(a) * .21], .008, M.cromo) }
       tubo(g, [0, .02, .72], [0, .3, .84], .045); tubo(g, [0, .02, -.76], [0, .17, -.76], .038); [.72, -.76].forEach(z => tubo(g, [-.24, .035, z], [.24, .035, z], .032)); [-1, 1].forEach(s => { const pl = bloque(g, M.goma, [s * .13, .28, .52], [.11, .22, .035], .012); pl.rotation.x = .9 });
-      tubo(g, [0, .4, .8], [0, .84, .66], .016); bloque(g, M.acero, [0, .92, .65], [.17, .14, .045], .016); bloque(g, M.pantalla, [0, .925, .622], [.12, .09, .01], .002);
+      tubo(g, [0, .4, .84], [0, .84, .66], .016); bloque(g, M.acero, [0, .92, .65], [.17, .14, .045], .016); bloque(g, M.pantalla, [0, .925, .622], [.12, .09, .01], .002);
       const silla = bloque(g, M.cojin, [0, .24, 0], [.25, .075, .24], .03), c = linea(g), asa = linea(g, M.goma, .022);
       return (j, t) => { asp.rotation.x = t * 9; silla.position.z = j.cadera.z; const m = medio(j); asa(mano(j, 0), mano(j, 1)); c(V(0, .42, .72), m) } }
     case 'ski': { [-1, 1].forEach(s => tubo(g, [s * .26, .03, .58], [s * .19, 2.12, .52], .038)); tubo(g, [-.19, 2.12, .52], [.19, 2.12, .52], .038); tubo(g, [-.34, .045, .58], [.34, .045, .58], .045); tubo(g, [0, .045, .2], [0, .045, .62], .038);
       disco(g, M.acero, .23, .12, [0, 1.62, .6], 'z'); aro(g, M.cromo, .23, .016, [0, 1.62, .53], 'z'); bloque(g, M.acero, [0, 1.3, .52], [.18, .13, .05], .016); bloque(g, M.pantalla, [0, 1.305, .49], [.12, .08, .01], .002); [-.2, .2].forEach(x => polea(g, [x, 2.07, .46]));
-      const c = [linea(g), linea(g)], a = [linea(g, M.goma, .026), linea(g, M.goma, .026)]; return j => c.forEach((x, i) => { const m = mano(j, i); x(V((i ? -1 : 1) * .2, 2.07, .46), m); a[i](m.clone().add(V(0, -.04, 0)), m.clone().add(V(0, .05, 0))) }) }
+      const c = [linea(g), linea(g)], a = [linea(g, M.goma, .026), linea(g, M.goma, .026)]; return j => c.forEach((x, i) => { const m = mano(j, i); x(V((i ? -1 : 1) * .2, 2.07, .46), m); a[i](m.clone().add(V(-.055, 0, 0)), m.clone().add(V(.055, 0, 0))) }) }
     case 'trineo': { const x = grupo(g), [modo] = p; [-1, 1].forEach(s => { tubo(x, [s * .3, .045, -.36], [s * .3, .045, .36], .045); tubo(x, [s * .3, .045, -.36], [s * .3, .12, -.46], .04); tubo(x, [s * .28, .08, -.24], [s * .28, 1.08, -.24], .028); tubo(x, [s * .28, .8, -.24], [s * .28, 1.02, -.24], .034, M.goma) }); tubo(x, [-.3, .1, -.1], [.3, .1, -.1], .035); tubo(x, [-.3, .1, .2], [.3, .1, .2], .035); tubo(x, [0, .1, .05], [0, .55, .05], .026, M.cromo);
       [.16, .205, .25].forEach(y => disco(x, M.disco, .2, .04, [0, y, .05], 'y')); aro(x, M.rojo, .13, .008, [0, .272, .05], 'y');
       if (modo === 'tira') { x.position.z = 1.3; const c = [linea(g, M.cuerda, .016), linea(g, M.cuerda, .016)]; return j => c.forEach((v, i) => v(V((i ? -1 : 1) * .2, .2, 1.05), mano(j, i))) } x.position.z = .97; return null }
     case 'cuerdas': { bloque(g, M.acero, [0, .06, 1.55], [.34, .12, .2], .03); const n = 18, s = [0, 1].map(() => Array.from({ length: n }, () => linea(g, M.goma, .027)));
       return (j, t) => s.forEach((c, i) => { let a = mano(j, i); const m = a.clone(), fin = V((i ? -.08 : .08), .1, 1.5); c.forEach((v, k) => { const u = (k + 1) / n, q = m.clone().lerp(fin, u); q.y = m.y * Math.pow(1 - u, 1.4) + .06 + Math.sin(u * 14 - t * 25 + i * Math.PI) * .09 * (1 - u); v(a, q); a = q }) }) }
-    case 'soga': { const n = 22, c = Array.from({ length: n }, () => linea(g, M.cuerda, .009)), a = [linea(g, M.goma, .022), linea(g, M.goma, .022)]; return (j, t) => { const i = mano(j, 0), k = mano(j, 1), ang = t * Math.PI * 4; let prev = i; [i, k].forEach((m, n) => a[n](m.clone().add(V(0, -.05, 0)), m.clone().add(V(0, .05, 0))));
-        c.forEach((v, x) => { const u = (x + 1) / n, q = i.clone().lerp(k, u), s = Math.sin(u * Math.PI); q.y += -Math.cos(ang) * s * 1.02; q.z += Math.sin(ang) * s * 1.02; q.y = Math.max(q.y, .012); v(prev, q); prev = q }) } }
+    case 'soga': { const n = 22, c = Array.from({ length: n }, () => linea(g, M.cuerda, .009)), a = [linea(g, M.goma, .022), linea(g, M.goma, .022)]; return (j, t) => { const i = mano(j, 0), k = mano(j, 1), ang = t * Math.PI * 4; let prev = i; const f = [0, 1].map(n => mano(j, n).clone().sub(j.lados[n].codo).normalize()); [i, k].forEach((m, n) => { const e = V(n ? -1 : 1, 0, 0).addScaledVector(f[n], n ? f[n].x : -f[n].x).normalize().multiplyScalar(.075); a[n](m.clone(), m.clone().add(e)) }); prev = i.clone().add(V(.075, 0, 0)); const fin = k.clone().add(V(-.075, 0, 0));
+        const ini = prev.clone(); c.forEach((v, x) => { const u = (x + 1) / n, q = ini.clone().lerp(fin, u), s = Math.sin(u * Math.PI); q.y += -Math.cos(ang) * s * 1.02; q.z += Math.sin(ang) * s * 1.02; q.y = Math.max(q.y, .012); v(prev, q); prev = q }) } }
     case 'rueda': { const x = grupo(g); disco(x, M.goma, .095, .075, [0, 0, 0]); aro(x, M.amarillo, .055, .01, [.04, 0, 0]); aro(x, M.amarillo, .055, .01, [-.04, 0, 0]); tubo(x, [-.19, 0, 0], [.19, 0, 0], .015, M.cromo); [-1, 1].forEach(s => tubo(x, [s * .1, 0, 0], [s * .19, 0, 0], .024, M.goma)); return j => x.position.copy(medio(j)) }
-    case 'toalla': { const [a] = p; bloque(g, M.maderaO, [a[0], 1.02, a[2] + .07], [.56, 2.04, .06]); bola(g, M.cromo, .032).position.set(.2, 1.0, a[2] + .02); const c = [linea(g, M.tela, .024), linea(g, M.tela, .024)]; return j => c.forEach((v, i) => v(V(...a), mano(j, i))) }
+    case 'toalla': { const [a] = p; const hoja = bloque(g, mat('#7a5230', .8), [a[0], 1.02, a[2] + .07], [.56, 2.04, .06]); hoja.material.transparent = true; hoja.material.opacity = .55; hoja.castShadow = false; [-.31, .31].forEach(x => tubo(g, [x, 0, a[2] + .07], [x, 2.08, a[2] + .07], .028, M.maderaO)); tubo(g, [-.31, 2.08, a[2] + .07], [.31, 2.08, a[2] + .07], .028, M.maderaO); bola(g, M.tela, .045).position.set(...a); bola(g, M.cromo, .032).position.set(.2, 1.0, a[2] + .02); const c = [linea(g, M.tela, .024), linea(g, M.tela, .024)]; return j => c.forEach((v, i) => v(V(...a), mano(j, i))) }
   }
   return null;
 }

@@ -653,7 +653,7 @@ cabeceras.forEach(c=>$('exG').append(new Option(c,c)));
 $('nuevo').onsubmit=e=>{e.preventDefault();const n=$('exN').value.trim();if(!n){$('exMsg').textContent='Escribe el nombre del ejercicio.';return}const t=$('exG').value+'\n'+n;if(!importar(t)){$('exMsg').textContent='Ese ejercicio ya está en el grupo.';return}try{localStorage.setItem('lista',(localStorage.getItem('lista')||'')+'\n'+t)}catch(e){}$('exN').value='';lib();stats();$('exMsg').textContent=n+' agregado a '+$('exG').value+'.'};
 // animaciones 3D (se cargan solo al abrir una)
 async function animar(n){const caja=$('aS');$('aT').textContent=n;caja.textContent='Cargando animación…';$('aP').textContent='';if(!$('anim').open)$('anim').showModal();
- try{const m=await import('./anim3d.js?v=4');if($('aT').textContent!==n||!$('anim').open)return;const d=m.mostrar(caja,n,$('anim'));
+ try{const m=await import('./anim3d.js?v=5');if($('aT').textContent!==n||!$('anim').open)return;const d=m.mostrar(caja,n,$('anim'));
   if(!d){caja.textContent='';$('aP').textContent='Aún no hay animación para este movimiento. Usa “Buscar video”.';return}
   $('aP').textContent=d.c+'. Arrastra para moverte, pellizca para acercar y toca dos veces para volver. La técnica exacta revísala con tu entrenador.'}
  catch(e){fallo('No se pudo mostrar la animación 3D',e);caja.textContent='';$('aP').textContent='No se pudo cargar la animación. Revisa tu conexión o usa “Buscar video”.'}}
