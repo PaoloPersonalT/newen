@@ -12,7 +12,7 @@ const cache = new Map(), geo = (k, f) => { if (!cache.has(k)) cache.set(k, f());
 export const cil = (r1, r2, seg = 20) => geo(`c${r1}:${r2}:${seg}`, () => new THREE.CylinderGeometry(r2, r1, 1, seg, 1));
 const toro = (r, t) => geo(`t${r}:${t}`, () => new THREE.TorusGeometry(r, t, 10, 32));
 // caja con cantos redondeados (tapizados y piezas)
-const redonda = (w, h, d, r) => geo(`r${w}:${h}:${d}:${r}`, () => {
+export const redonda = (w, h, d, r) => geo(`r${w}:${h}:${d}:${r}`, () => {
   const b = Math.min(r, w / 2 - .001, h / 2 - .001, d / 2 - .001), x = w / 2 - b, y = h / 2 - b, s = new THREE.Shape();
   s.moveTo(-x, -h / 2 + b); s.lineTo(x, -h / 2 + b); s.lineTo(x, y); s.lineTo(-x, y); s.lineTo(-x, -h / 2 + b);
   const g = new THREE.ExtrudeGeometry(s, { depth: d - 2 * b, bevelThickness: b, bevelSize: b, bevelSegments: 4, curveSegments: 4 }); g.translate(0, 0, -(d - 2 * b) / 2); return g });
@@ -24,20 +24,37 @@ export function tramo(padre, m, r1, r2) {
 }
 const P3 = a => Array.isArray(a) ? V(...a) : a.clone();
 // tubo fijo entre dos puntos
-const tubo = (g, a, b, r = .03, m = M.acero) => { const f = tramo(g, m, r, r); f(P3(a), P3(b)); return f };
+// las estructuras gruesas son perfiles de acero con cantos suaves y tapas, como en las máquinas comerciales
+const tubo = (g, a, b, r = .03, m = M.acero) => {
+  const p = P3(a), q = P3(b);
+  if (m !== M.acero || r < .028) { const f = tramo(g, m, r, r); f(p, q); return f }
+  const d = q.clone().sub(p), l = d.length() || 1e-4, x = malla(redonda(r * 1.75, Math.round((l + r) * 500) / 500, r * 1.75, r * .34), m, g);
+  d.divideScalar(l); x.position.copy(p).addScaledVector(d, l / 2); x.quaternion.setFromUnitVectors(ARRIBA, d);
+  [p, q].forEach((e, i) => { const t = malla(redonda(r * 1.9, .012, r * 1.9, .005), M.goma, g); t.position.copy(e).addScaledVector(d, (i ? 1 : -1) * r * .52); t.quaternion.copy(x.quaternion) });
+  return null };
+// calcomanías: marca y peso
+const texturas = new Map();
+const textura = (k, w, h, pinta) => { if (!texturas.has(k)) { const c = document.createElement('canvas'); c.width = w; c.height = h; pinta(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; texturas.set(k, new THREE.MeshBasicMaterial({ map: t, transparent: true })) } return texturas.get(k) };
+const letras = (x, txt, cx, cy, px, color) => { x.fillStyle = color; x.font = `800 ${px}px system-ui, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, cx, cy) };
+const marca = () => textura('marca', 512, 72, (x, w, h) => { x.fillStyle = '#d9363e'; x.fillRect(0, 0, w, h); letras(x, 'NEWEN KA KIMÜN', w / 2, h / 2 + 2, 46, '#fff') });
+const ficha = () => textura('ficha', 200, 260, (x, w, h) => { x.fillStyle = '#eef1f6'; x.fillRect(0, 0, w, h); x.fillStyle = '#d9363e'; x.fillRect(0, 0, w, 44); letras(x, 'NEWEN', w / 2, 24, 30, '#fff');
+  x.strokeStyle = '#1f2937'; x.lineWidth = 9; x.lineCap = 'round'; x.beginPath(); x.arc(100, 82, 16, 0, 7); x.moveTo(100, 100); x.lineTo(100, 160); x.lineTo(72, 205); x.moveTo(100, 160); x.lineTo(128, 205); x.moveTo(56, 92); x.lineTo(100, 118); x.lineTo(144, 92); x.stroke();
+  [222, 238].forEach((y, i) => { x.fillStyle = '#9aa4b5'; x.fillRect(24, y, i ? 110 : 152, 7) }) });
+const pesoDisco = n => textura('kg' + n, 256, 256, x => { letras(x, n + ' KG', 128, 58, 34, '#e5e7eb'); letras(x, 'NEWEN', 128, 200, 30, '#e5e7eb') });
+function cartel(g, m, w, h, pos, ry = 0) { const c = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); c.position.set(...pos); c.rotation.y = ry; g.add(c); return c }
 const linea = (g, m = M.cable, r = .007) => tramo(g, m, r, r);
 const bloque = (g, m, pos, tam, r = .012) => { const x = malla(redonda(tam[0], tam[1], tam[2], r), m, g); x.position.set(...pos); return x };
 function disco(g, m, r, ancho, pos, eje = 'x', seg = 32) { const c = malla(cil(r, r, seg), m, g); c.scale.y = ancho; if (eje === 'x') c.rotation.z = Math.PI / 2; else if (eje === 'z') c.rotation.x = Math.PI / 2; c.position.set(...pos); return c }
 function aro(g, m, r, t, pos, eje = 'x') { const c = malla(toro(r, t), m, g); if (eje === 'x') c.rotation.y = Math.PI / 2; else if (eje === 'y') c.rotation.x = Math.PI / 2; c.position.set(...pos); return c }
 const polea = (g, pos, eje = 'x') => { disco(g, M.goma, .052, .022, pos, eje); aro(g, M.cromo, .045, .006, pos, eje); disco(g, M.cromo, .012, .05, pos, eje) };
 // disco olímpico
-function plato(g, r, x, color = M.disco) { disco(g, color, r, .038, [x, 0, 0]); aro(g, color, r - .012, .014, [x, 0, 0]); disco(g, M.cromo, r * .24, .046, [x, 0, 0]); if (color === M.disco) aro(g, M.rojo, r * .62, .007, [x + Math.sign(x || 1) * .02, 0, 0]) }
+function plato(g, r, x, color = M.disco) { disco(g, color, r, .038, [x, 0, 0]); aro(g, color, r - .012, .014, [x, 0, 0]); disco(g, M.cromo, r * .24, .046, [x, 0, 0]); if (r > .1) [-1, 1].forEach(s => cartel(g, pesoDisco(r > .16 ? 20 : r > .13 ? 15 : 10), r * 1.7, r * 1.7, [x + s * .0345, 0, 0], s * Math.PI / 2)); if (color === M.disco) aro(g, M.rojo, r * .62, .007, [x + Math.sign(x || 1) * .02, 0, 0]) }
 const grupo = (padre, x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); padre.add(g); return g };
 
 function barra(g, largo, r, ez) {
-  const x = grupo(g); tubo(x, [-largo / 2, 0, 0], [largo / 2, 0, 0], .013, M.cromo);
+  const x = grupo(g); tubo(x, [-largo / 2, 0, 0], [largo / 2, 0, 0], .013, M.cromo); if (!ez && largo > 1) [[-.42, -.14], [-.05, .05], [.14, .42]].forEach(([a, b]) => tubo(x, [a, 0, 0], [b, 0, 0], .0138, M.acero));
   [-1, 1].forEach(s => { tubo(x, [s * (largo / 2 - .2), 0, 0], [s * largo / 2, 0, 0], .024, M.cromo); disco(x, M.cromo, .036, .025, [s * (largo / 2 - .2), 0, 0]);
-    if (r > .02) { plato(x, r, s * (largo / 2 - .15)); if (r > .13) plato(x, r * .78, s * (largo / 2 - .1), M.azul); disco(x, M.acero, .034, .03, [s * (largo / 2 - .055), 0, 0]) } });
+    if (r > .02) { plato(x, r, s * (largo / 2 - .15)); if (r > .13) plato(x, r * .78, s * (largo / 2 - .1), M.azul); disco(x, M.acero, .034, .03, [s * (largo / 2 - .055), 0, 0]); aro(x, M.rojo, .03, .006, [s * (largo / 2 - .055), 0, 0]); disco(x, M.cromo, .027, .006, [s * (largo / 2), 0, 0]) } });
   if (ez) [[-.2, -.1], [.1, .2]].forEach(([a, b]) => { const m = (a + b) / 2; tubo(x, [a, 0, 0], [m, -.035, 0], .016, M.cromo); tubo(x, [m, -.035, 0], [b, 0, 0], .016, M.cromo) });
   return x;
 }
@@ -58,7 +75,8 @@ function torre(g, x, z, alto, ref, rot = 0) {
   for (let i = 6; i < 13; i++) movil.add(bloque(t, M.tela, [-.09, .075 + i * .043, .062], [.035, .012, .004], .001));
   movil.add(bloque(t, M.amarillo, [0, .333, .066], [.045, .018, .02], .004));
   const c = linea(t); polea(t, [0, alto - .07, 0]);
-  bloque(t, M.acero, [0, alto + .045, 0], [.46, .05, .14], .014); bloque(t, M.rojo, [0, alto + .045, .072], [.3, .022, .008], .002); [-1, 1].forEach(s => { bloque(t, M.goma, [s * .2, .012, .11], [.07, .024, .07], .008); bloque(t, M.goma, [s * .2, .012, -.11], [.07, .024, .07], .008); [.1, alto - .02].forEach(y => disco(t, M.cromo, .014, .012, [s * .19, y, .033], 'z', 12)) });
+  bloque(t, M.acero, [0, alto + .045, 0], [.46, .05, .14], .014); cartel(t, marca(), .42, .045, [0, alto + .045, .0715]); cartel(t, marca(), .42, .045, [0, alto + .045, -.0715], Math.PI);
+  bloque(t, M.placa, [.19, 1.12, .036], [.105, .14, .006], .002); cartel(t, ficha(), .095, .128, [.19, 1.12, .0405]); [-1, 1].forEach(s => { bloque(t, M.goma, [s * .2, .012, .11], [.07, .024, .07], .008); bloque(t, M.goma, [s * .2, .012, -.11], [.07, .024, .07], .008); [.1, alto - .02].forEach(y => disco(t, M.cromo, .014, .012, [s * .19, y, .033], 'z', 12)) });
   [-.05, .05].forEach(x => bloque(t, M.acero, [x, alto - .07, 0], [.012, .13, .05], .003));
   for (let i = 0; i < 6; i++) bloque(t, M.tela, [-.09, .075 + i * .043, .062], [.035, .012, .004], .001);
   let r0 = null;

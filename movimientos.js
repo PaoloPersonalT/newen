@@ -54,14 +54,14 @@ const eqJalon = [...eqAsiento, ['rodillo', 'muslo', [0, .12, 0]]];
 m('Jalón al pecho en polea alta con agarre amplio', 'Agarre ancho: lleva la barra al pecho', jalon({ p: -12, a: D([.6, 1, .15], [.35, 1, .15]) }), jalon({ p: -19, a: D([.9, -.5, .32], [-.16, 1, .36]) }), { eq: [...eqJalon, ['polea', [0, 2.15, .55], 'barra']] });
 m('Jalón al pecho con agarre neutro cerrado', 'Manos juntas: codos pegados al cuerpo', jalon({ a: D([.05, .95, .35], [-.15, 1, .2]) }), jalon({ a: D([.25, -.9, .15], [-.45, .75, .6]) }), { eq: [...eqJalon, ['polea', [0, 2.15, .5]]] });
 { const o = { p: 82, hip: [0, .72, -.28] };
-m('Remo con barra inclinado (Pendlay / pronado)', 'Lleva la barra desde el suelo al abdomen', inclinadoRemo({ ...o, a: T(.26, .24, .22, [.6, .3, -.7]) }), inclinadoRemo({ ...o, a: T(.27, .59, .06, [.6, .7, -.5]) }), { eq: ['barra'] }) }
+m('Remo con barra inclinado (Pendlay / pronado)', 'Lleva la barra desde el suelo al abdomen', inclinadoRemo({ ...o, a: T(.26, .25, .3, [.6, .3, -.7]) }), inclinadoRemo({ ...o, a: T(.27, .59, .1, [.6, .7, -.5]) }), { eq: ['barra'] }) }
 { const base = { hip: [0, .87, -.22], p: 82, cab: -20, aD: T(.19, .475, .42, [.3, 0, -1]), l: F(.22, .08, -.28), lD: F(.13, .505, -.66, [0, -1, .2]) };
 m('Remo con mancuerna a una mano apoyado en banca', 'Tira el codo hacia atrás, sin girar', { ...base, aI: D([.12, -.1, 1], [.04, -.1, 1]) }, { ...base, aI: D([.3, -.74, -.6], [.03, -.14, .99]) }, { eq: [['banco', .4, -.74, .52, -.19], 'mancuernaI'] }) }
 const remoSentado = (o = {}) => sentado({ l: F(.14, .28, .72, [0, 1, 0]), ...o });
 m('Remo en polea baja sentado con triángulo', 'Lleva el triángulo al abdomen', remoSentado({ p: 18, a: D([.05, -.25, 1], [-.2, -.2, 1]) }), remoSentado({ p: -6, a: D([.3, -.8, -.5], [-.3, -.02, 1]) }), { eq: [...eqAsiento, ['polea', [0, .55, 1.15]], ['caja', [0, .18, .85], [.5, .3, .08]]] });
 m('Remo en máquina con apoyo al pecho', 'Pecho apoyado: tira los codos atrás', sentado({ p: 14, a: D([.2, -.15, 1], [.05, -.05, 1]) }), sentado({ p: 14, a: D([.6, -.45, -.7], [0, .05, 1]) }), { eq: [...eqAsiento, ['respaldo', [0, .6, .222], [0, 1.1, .325]], ['palanca', [.42, .5, .65]]] });
 m('Pullover en polea alta con cuerda o barra recta', 'Brazos casi rectos: baja hasta los muslos', { p: 25, hip: [0, .92, -.08], a: D([.22, .75, .65], [.14, .7, .7]) }, { p: 25, hip: [0, .92, -.08], a: D([.3, -.9, .33], [.14, -.92, .38]) }, { eq: [['polea', [0, 2.15, .95], 'barra']] });
-m('Peso muerto convencional con barra', 'Levanta la barra del suelo con la espalda firme', { hip: [0, .6, -.25], p: 55, cab: -25, a: D([.16, -.8, .62], [.08, -.8, .62]), l: F(.13, .08, 0, [.3, 0, 1]) }, { a: D([.12, -1, .26], [.04, -1, .27]) }, { eq: ['barra'] });
+m('Peso muerto convencional con barra', 'Levanta la barra del suelo con la espalda firme', { hip: [0, .56, -.3], p: 64, cab: -32, a: T(.23, .23, .13, [.5, .3, -1]), l: F(.13, .08, 0, [.3, 0, 1]) }, { a: T(.23, .87, .15, [.5, .3, -1]) }, { eq: ['barra'] });
 m('Jalón dorsal en máquina unilateral', 'Un brazo a la vez: codo hacia la cadera', jalon({ a: D([.25, 1, .25], [.15, 1, .2]) }), jalon({ a: D([.55, -.85, -.1], [-.05, .9, .4]) }), { alterna: true, eq: [...eqJalon, ['palanca', [.68, 2.05, .6]]] });
 { const a = linea(.62, .1, -.85), z = .12; m('Remo invertido en barra baja o TRX', 'Cuerpo en línea: acerca el pecho a la barra', { hip: [0, .34, .05], p: -72, a: T(.3, 1.0, -.36, [1, 0, .3]), l: F(.11, .08, .9, [0, 1, 0]) }, { hip: [0, .56, .03], p: -58, a: T(.3, 1.0, -.36, [1, -.3, .3]), l: F(.11, .08, .9, [0, 1, 0]) }, { eq: [['barraFija', 1.0, -.36]] }) }
 m('Hiperextensiones lumbares en banco romano', 'Baja el torso y sube hasta quedar en línea', { hip: [0, .92, 0], p: 130, a: D([.1, -.4, .5], [-.9, .3, .3]), l: PIERNA([0, -.72, -.7], [0, -.72, -.7], [0, -.5, .8]) }, { hip: [0, .92, 0], p: 46, a: D([.1, -.4, .5], [-.9, .3, .3]), l: PIERNA([0, -.72, -.7], [0, -.72, -.7], [0, -.5, .8]) }, { eq: [['respaldo', [0, .79, .055], [0, .64, -.092]], ['rodillo', 'tobillo', [0, .06, -.08]], ['vara', [0, 0, -.65], [0, .3, -.62]]] });
@@ -91,7 +91,7 @@ const pressA = D([.95, -.3, .25], [-.05, 1, .05]), pressB = D([.2, 1, .08], [-.1
 m('Press militar de pie con barra', 'Empuja la barra por sobre la cabeza', { a: D([.45, -.8, .5], [-.1, 1, 0]) }, { a: D([.18, 1, .08], [-.05, 1, -.02]), cab: -6 }, { eq: ['barra'] });
 m('Press de hombros sentado con mancuernas', 'Empuja hasta casi estirar los brazos', sentado({ a: pressA }), sentado({ a: pressB }), { eq: [...eqAsiento, respaldo, 'mancuernas'] });
 m('Press en máquina de hombros', 'Empuja las asas hacia arriba', sentado({ a: D([.85, -.45, .35], [0, 1, .15]) }), sentado({ a: D([.3, .95, .15], [-.05, 1, .05]) }), { eq: [...eqAsiento, respaldo, ['palanca', [.55, 1.2, -.3]]] });
-m('Elevaciones laterales con mancuernas', 'Abre los brazos hasta la altura del hombro', { a: D([.26, -1, .08], [.16, -1, .16]) }, { a: D([1, 0, .15], [1, -.02, .25]) }, { eq: ['mancuernasNeutro'], ang: 0 });
+m('Elevaciones laterales con mancuernas', 'Abre los brazos hasta la altura del hombro', { hip: [0, .925, 0], a: D([.26, -1, .08], [.16, -1, .16]) }, { hip: [0, .925, 0], a: D([1, .03, .15], [1, -.12, .3]) }, { eq: ['mancuernasNeutro'], ang: 0 });
 m('Elevaciones laterales en polea baja', 'Un brazo: sube hacia el lado', { aI: D([-.1, -1, .2], [-.2, -1, .3]), aD: T(.34, 1.02, 0, [1, 0, -.3]) }, { aI: D([1, 0, .15], [1, .02, .25]), aD: T(.34, 1.02, 0, [1, 0, -.3]) }, { eq: [['polea', [-.75, .2, .1], 'I']], ang: 0 });
 m('Elevaciones laterales en máquina', 'Sube los codos contra los apoyos', sentado({ a: D([.15, -1, .1], [0, -.1, 1]) }), sentado({ a: D([1, -.05, .1], [0, -.1, 1]) }), { eq: [...eqAsiento, respaldo, ['palanca', [.3, 1.0, -.3], 'codo']], ang: 0 });
 m('Vuelos posteriores (pájaros) inclinados con mancuernas', 'Inclinado: abre los brazos hacia atrás', bisagra({ p: 80, a: D([.1, -.2, 1], [0, -.2, 1]) }), bisagra({ p: 80, a: D([1, -.05, .1], [.95, -.15, .3]) }), { eq: ['mancuernasNeutro'], elev: 26 });
@@ -244,7 +244,7 @@ m('Buenos días a una pierna con peso corporal o mancuerna', 'En un pie: inclina
 const rodillas = y => { const s = Math.asin((y - .1) / .93), p = 90 - s * 180 / Math.PI, z = -.3; return { hip: [0, .1 + .44 * Math.sin(s), z + .44 * Math.cos(s)], p, cab: -15, a: T(.26, .035, z + .93 * Math.cos(.55), [.7, 0, -1]), l: PIERNA([0, -Math.sin(s), -Math.cos(s)], [0, .5, -.87], [0, 0, -1]) } };
 m('Flexiones con rodillas apoyadas', 'Rodillas en el suelo y cuerpo en línea', rodillas(.58), rodillas(.24));
 m('Press de hombros con mancuernas en banco sin respaldo (exigencia de core)', 'Sin respaldo: abdomen firme', sentado({ a: pressA }), sentado({ a: pressB }), { eq: [...eqAsiento, 'mancuernas'] });
-m('Remo con mochila a dos manos', 'Inclinado: lleva la mochila al abdomen', inclinadoRemo({ a: D([.04, -.25, .97], [-.22, -.24, .95]) }), inclinadoRemo({ a: D([.5, -.82, -.28], [-.5, -.1, .86]) }), { eq: [['mochila']] });
+m('Remo con mochila a dos manos', 'Inclinado: lleva la mochila al abdomen', inclinadoRemo({ a: D([.04, -.2, .98], [-.22, -.18, .96]) }), inclinadoRemo({ a: D([.55, -.8, -.25], [-.5, -.02, .86]) }), { eq: [['mochila']] });
 m('Remo con mochila a una mano', 'Un brazo a la vez, sin girar el torso', { ...inclinadoRemo(), l: F(.16, .08, .2), lD: F(.16, .08, -.3), aI: D([.34, -.4, .85], [.22, -.4, .89]), aD: T(.14, .66, .34) }, { ...inclinadoRemo(), l: F(.16, .08, .2), lD: F(.16, .08, -.3), aI: D([.55, -.35, -.76], [.2, -.6, .77]), aD: T(.14, .66, .34) }, { eq: [['mochila', 'I']] });
 
 const limpio = s => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
@@ -263,4 +263,15 @@ export function buscar(nombre) {
     if (p > puntos) { puntos = p; mejor = MOV[k] }
   }
   return puntos >= .3 ? mejor : null;
+}
+
+// en estos, el primer tramo del recorrido es la bajada (fase lenta)
+{
+  ['Press de banca plano con barra', 'Press en banca con mancuernas en agarre neutro', 'Fondos en paralelas inclinados hacia adelante', 'Flexiones de brazos (push-ups) estándar', 'Flexiones declinadas con pies elevados', 'Press inclinado en smith machine', 'Sentadilla trasera con barra (high bar / low bar)', 'Sentadilla frontal con barra o mancuernas', 'Prensa inclinada de piernas', 'Peso muerto rumano con barra o mancuernas', 'Sentadilla búlgara con pie trasero elevado', 'Press francés (skull crushers) con barra Z o mancuernas', 'Extensión por encima de la cabeza con mancuerna o polea', 'Fondos en paralelas para tríceps o entre bancos', 'Press de banca con agarre cerrado', 'Rueda abdominal (ab wheel rollout)', 'Sentadilla al aire o a silla/sofá', 'Flexiones en suelo, inclinadas o de rodillas', 'Fondos en silla o borde de sofá estable', 'Buenos días a una pierna con peso corporal o mancuerna', 'Flexiones con rodillas apoyadas'].forEach(n => { if (MOV[n]) MOV[n].baja = true; else console.warn('sin movimiento', n) });
+  MOV['Peso muerto convencional con barra'].arco = .15;
+  MOV['Remo con barra inclinado (Pendlay / pronado)'].arco = .08;
+  // movilidad: sin indicador de esfuerzo
+  Object.keys(MOV).filter(n => /Retracción|Extensión torácica|Ángeles en pared|Activación escapular|Estiramiento|Dorsiflexión|Basculación|Dead bug|Bird-dog/.test(n)).forEach(n => MOV[n].sinFase = true);
+  // sentadillas: puntas un poco hacia afuera y rodillas siguiendo la punta del pie
+  ['Sentadilla trasera con barra (high bar / low bar)', 'Sentadilla frontal con barra o mancuernas', 'Sentadilla al aire o a silla/sofá'].forEach(n => { const d = MOV[n]; [d.A, d.B].forEach(p => { if (p.l) p.l = { ...p.l, pie: [.32, 0, 1], polo: [.32, 0, 1] } }) });
 }

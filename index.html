@@ -31,6 +31,37 @@ main{max-width:1000px;margin:auto;padding:0 20px 32px}
 .hero svg{width:100%;height:80px}
 .hero path{fill:none;stroke:#34d399;stroke-width:3;stroke-dasharray:800;animation:beat 2s ease-out}
 @keyframes beat{from{stroke-dashoffset:800}to{stroke-dashoffset:0}}
+/* transiciones de vistas, menús y ventanas */
+#client nav{z-index:5}
+@keyframes entra{from{opacity:0;transform:translateY(16px) scale(.985)}}
+@keyframes lado{from{opacity:0;transform:translateX(-14px)}}
+@keyframes salta{from{opacity:0;transform:scale(.86)}}
+@keyframes marca{40%{transform:scale(1.07)}}
+@keyframes fundido{from{opacity:0}}
+html{scroll-behavior:smooth}
+header{animation:fundido .5s ease both}
+main>section:not([hidden]),#mant:not([hidden]),#mantAviso:not([hidden]){animation:fundido .35s ease backwards}
+#client>div>div:not([hidden]),#coach>div>div:not([hidden]),#admin>div>div:not([hidden]),#owner>div>div:not([hidden]),#coach>div>h2,#nameBox:not([hidden]){animation:entra .38s cubic-bezier(.2,.75,.25,1) backwards}
+main section>div>div>.panel,#clients>*,#routine>*,#novedades>*,#chatList>*,#hist>*,#vids>*,#inbox>*{animation:entra .42s cubic-bezier(.2,.75,.25,1) backwards}
+.stats>*{animation:salta .4s cubic-bezier(.3,1.4,.5,1) backwards}
+:is(.stats,#clients,#routine,#novedades,#chatList,#hist,#vids,#inbox,main section>div>div)>:nth-child(2){animation-delay:.06s}
+:is(.stats,#clients,#routine,#novedades,#chatList,#hist,#vids,#inbox,main section>div>div)>:nth-child(3){animation-delay:.12s}
+:is(.stats,#clients,#routine,#novedades,#chatList,#hist,#vids,#inbox,main section>div>div)>:nth-child(4){animation-delay:.18s}
+:is(.stats,#clients,#routine,#novedades,#chatList,#hist,#vids,#inbox,main section>div>div)>:nth-child(n+5){animation-delay:.24s}
+#client nav button,.side button{animation:lado .35s ease backwards}
+#client nav button:nth-child(2),.side button:nth-child(2){animation-delay:.04s}#client nav button:nth-child(3),.side button:nth-child(3){animation-delay:.08s}#client nav button:nth-child(4),.side button:nth-child(4){animation-delay:.12s}#client nav button:nth-child(n+5),.side button:nth-child(n+5){animation-delay:.16s}
+#client nav button,.side button,.tabs button{transition:background-color .28s,color .28s,border-color .28s,box-shadow .28s,transform .18s}
+#client nav button[aria-pressed=true],.side button[aria-pressed=true],.side button[aria-selected=true],.tabs button[aria-selected=true]{animation:marca .32s ease}
+details[open]>:not(summary){animation:entra .32s ease backwards}
+#fab:not([hidden]){animation:salta .45s cubic-bezier(.3,1.6,.5,1) backwards}
+progress::-webkit-progress-value{transition:width .4s ease}
+dialog{opacity:0;transform:translateY(22px) scale(.96);transition:opacity .26s ease,transform .26s cubic-bezier(.2,.8,.25,1),overlay .26s allow-discrete,display .26s allow-discrete}
+dialog[open]{opacity:1;transform:none}
+dialog::backdrop{opacity:0;transition:opacity .26s,overlay .26s allow-discrete,display .26s allow-discrete}
+dialog[open]::backdrop{opacity:1}
+@starting-style{dialog[open]{opacity:0;transform:translateY(22px) scale(.96)}dialog[open]::backdrop{opacity:0}}
+#aF{display:block;width:max-content;margin:8px auto 0;padding:4px 14px;border-radius:99px;font-size:13px;font-weight:700;background:var(--line);transition:background-color .25s,color .25s}
+#aF[data-f=fuerza]{background:var(--go);color:#04251b}
 @media(prefers-reduced-motion:reduce){.hero path{animation:none}}
 .form{padding:32px}
 .tabs{display:flex;gap:20px;border-bottom:1px solid var(--line);margin-bottom:20px}
@@ -131,7 +162,7 @@ button:not(:disabled):active{transform:scale(.97)}
 @keyframes aurora{from{transform:translate(-8%,-5%)}to{transform:translate(8%,6%)}}
 @keyframes sube{from{opacity:0;transform:translateY(14px)}}
 @media(max-width:700px){.hero{min-height:0;padding:24px 20px;gap:16px}.hero h1{font-size:34px}.hero p{font-size:14px}.form{padding:24px 20px}header{padding:12px 14px;gap:6px}header .brand{font-size:18px;gap:8px}header .brand img{width:32px;height:32px}header button{padding:6px 9px;font-size:13px}.hero h1{font-size:30px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.hero .monitor .head{display:none}.hero .monitor .trail{stroke-dasharray:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after,dialog::backdrop{animation:none!important;transition:none!important}.hero .monitor .head{display:none}.hero .monitor .trail{stroke-dasharray:none}}
 header{border-bottom:1px solid var(--line);margin-bottom:16px}
 @media(prefers-color-scheme:dark){:root:not([data-theme]) header .brand{color:#eef6ff}}
 #aRut{width:min(94vw,560px);max-height:88vh;padding:20px;border:1px solid var(--line);border-top:3px solid #3b82f6;border-radius:18px;background:var(--card);color:var(--ink);box-shadow:0 24px 60px #0009}
@@ -315,7 +346,7 @@ header{border-bottom:1px solid var(--line);margin-bottom:16px}
 <button type="button" class="primary" id="fab" hidden>💬 Chat</button>
 <dialog id="aRut" aria-labelledby="aRutT"><div class="dhead"><h3 id="aRutT"></h3><button type="button" id="aRutX">Cerrar</button></div><div id="adminEd"></div></dialog>
 <dialog id="reset" aria-labelledby="resetT"><form id="resetF" class="ed"><h3 id="resetT">Crea tu nueva contraseña</h3><input type="password" id="np" class="f" placeholder="Nueva contraseña (mínimo 8)" aria-label="Nueva contraseña" autocomplete="new-password"><input type="password" id="np2" class="f" placeholder="Repite la contraseña" aria-label="Repite la contraseña" autocomplete="new-password"><p class="err" id="npMsg" role="alert"></p><button class="primary">Guardar contraseña</button></form></dialog>
-<dialog id="anim" style="border:0;border-radius:20px;padding:24px;width:min(92vw,380px);background:var(--card);color:var(--ink)"><form method="dialog"><h3 id="aT"></h3><div id="aS"></div><p id="aP"></p><button class="primary wide">Cerrar</button></form></dialog>
+<dialog id="anim" style="border:0;border-radius:20px;padding:24px;width:min(92vw,380px);background:var(--card);color:var(--ink)"><form method="dialog"><h3 id="aT"></h3><div id="aS"></div><span id="aF" hidden></span><p id="aP"></p><button class="primary wide">Cerrar</button></form></dialog>
 <dialog id="hello" style="border:0;border-radius:20px;padding:32px 24px;text-align:center;max-width:min(90vw,380px);background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0008"><form method="dialog"><div style="font-size:56px">💪</div><h2 id="helloText"></h2><p>¿Todo listo para entrenar? Tu rutina de hoy te espera.</p><p><i id="frase2"></i></p><button class="primary wide">Empezar</button></form></dialog>
 <dialog id="guide" style="border:0;border-radius:20px;padding:24px;max-width:min(92vw,460px);background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0008"><form method="dialog"><h2>¿Cómo funciona?</h2><ul id="guideList"></ul><button class="primary wide">Entendido</button></form></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -652,8 +683,9 @@ $('q').oninput=lib;
 cabeceras.forEach(c=>$('exG').append(new Option(c,c)));
 $('nuevo').onsubmit=e=>{e.preventDefault();const n=$('exN').value.trim();if(!n){$('exMsg').textContent='Escribe el nombre del ejercicio.';return}const t=$('exG').value+'\n'+n;if(!importar(t)){$('exMsg').textContent='Ese ejercicio ya está en el grupo.';return}try{localStorage.setItem('lista',(localStorage.getItem('lista')||'')+'\n'+t)}catch(e){}$('exN').value='';lib();stats();$('exMsg').textContent=n+' agregado a '+$('exG').value+'.'};
 // animaciones 3D (se cargan solo al abrir una)
-async function animar(n){const caja=$('aS');$('aT').textContent=n;caja.textContent='Cargando animación…';$('aP').textContent='';if(!$('anim').open)$('anim').showModal();
- try{const m=await import('./anim3d.js?v=5');if($('aT').textContent!==n||!$('anim').open)return;const d=m.mostrar(caja,n,$('anim'));
+async function animar(n){const caja=$('aS');$('aT').textContent=n;caja.textContent='Cargando animación…';$('aP').textContent='';$('aF').hidden=true;if(!$('anim').open)$('anim').showModal();
+ try{const m=await import('./anim3d.js?v=6');if($('aT').textContent!==n||!$('anim').open)return;const txt={fuerza:'Esfuerzo · exhala',vuelta:'Regresa lento · inhala',pausa:'Pausa'};let antes;
+  const d=m.mostrar(caja,n,$('anim'),f=>{if(f===antes)return;antes=f;const x=$('aF');x.hidden=!f;if(f){x.textContent=txt[f];x.dataset.f=f}});
   if(!d){caja.textContent='';$('aP').textContent='Aún no hay animación para este movimiento. Usa “Buscar video”.';return}
   $('aP').textContent=d.c+'. Arrastra para moverte, pellizca para acercar y toca dos veces para volver. La técnica exacta revísala con tu entrenador.'}
  catch(e){fallo('No se pudo mostrar la animación 3D',e);caja.textContent='';$('aP').textContent='No se pudo cargar la animación. Revisa tu conexión o usa “Buscar video”.'}}

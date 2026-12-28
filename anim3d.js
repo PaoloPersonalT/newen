@@ -1,44 +1,78 @@
 // Animaciones 3D de Newen ka Kimün: un movimiento por ejercicio, con giro de 360°.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
-import { buscar } from './movimientos.js?v=5';
-import { V, ARRIBA, RAD, mat, M, G, malla, bola, tramo, cil, equipo } from './gym.js?v=5';
+import { buscar } from './movimientos.js?v=6';
+import { V, ARRIBA, RAD, mat, M, G, malla, bola, tramo, redonda, equipo } from './gym.js?v=6';
 
 const L = { torso: .52, brazo: .29, ante: .27, muslo: .44, pierna: .43, hombro: .2, cadera: .1 };
 
 /* ---------- personaje ---------- */
-function personaje(escena) {
-  const g = new THREE.Group(); escena.add(g);
-  const lado = () => ({ muslo: tramo(g, M.piel, .078, .052), corto: tramo(g, M.corto, .09, .068), pierna: tramo(g, M.piel, .052, .032), gemelo: tramo(g, M.piel, .05, .04), brazo: tramo(g, M.piel, .048, .036), manga: tramo(g, M.polera, .062, .048), ante: tramo(g, M.piel, .038, .024), mano: bola(g, M.piel, .034), pie: zapato(g) });
-  const lados = [lado(), lado()];
-  const pelvis = new THREE.Group(), pecho = new THREE.Group(); g.add(pelvis, pecho);
-  const cad = bola(pelvis, M.corto, 1); cad.scale.set(.155, .115, .11);
-  const abd = malla(cil(.128, .138), M.polera, pelvis); abd.scale.set(1, .27, .72); abd.position.y = .15;
-  const caja = malla(cil(.13, .185), M.polera, pecho); caja.scale.set(1, .22, .66); caja.position.y = .11;
-  const hombros = bola(pecho, M.polera, 1); hombros.scale.set(.205, .09, .12); hombros.position.y = .22;
-  const union = bola(pecho, M.polera, 1); union.scale.set(.132, .09, .095);
-  const cuello = tramo(g, M.piel, .05, .045), cabeza = new THREE.Group(); g.add(cabeza);
-  const craneo = bola(cabeza, M.piel, 1); craneo.scale.set(.105, .125, .11);
-  const pelo = malla(new THREE.SphereGeometry(1, 24, 14, 0, Math.PI * 2, 0, Math.PI * .5), M.pelo, cabeza); pelo.scale.set(.113, .132, .119); pelo.position.set(0, .012, -.008); pelo.rotation.x = -.38;
-  const nuca = bola(cabeza, M.pelo, 1); nuca.scale.set(.1, .085, .07); nuca.position.set(0, .01, -.055);
-  [-1, 1].forEach(s => { const o = bola(cabeza, M.ojo, .012); o.position.set(s * .036, .012, .103); const c = malla(G.caja, M.pelo, cabeza); c.scale.set(.034, .008, .01); c.position.set(s * .037, .04, .104); bola(cabeza, M.piel, .022).position.set(s * .105, -.005, 0) });
-  const nariz = bola(cabeza, M.piel, 1); nariz.scale.set(.015, .024, .022); nariz.position.set(0, -.015, .11);
-  const boca = malla(G.caja, M.ojo, cabeza); boca.scale.set(.04, .007, .006); boca.position.set(0, -.052, .098);
-  const pintar = j => {
-    pelvis.position.copy(j.cadera); pelvis.quaternion.copy(j.q); pecho.position.copy(j.medio); pecho.quaternion.copy(j.q2);
-    const base = j.pecho.clone().addScaledVector(j.up, .03), cab = base.clone().addScaledVector(j.cuello, .17).addScaledVector(j.fwd, j.cz);
-    cuello(base, cab); cabeza.position.copy(cab); cabeza.quaternion.copy(j.qc);
-    j.lados.forEach((l, i) => { const m = lados[i];
-      m.muslo(l.cad, l.rod); m.corto(l.cad, l.cad.clone().lerp(l.rod, .6)); m.pierna(l.rod, l.tob); m.gemelo(l.rod.clone().lerp(l.tob, .12), l.rod.clone().lerp(l.tob, .42));
-      m.brazo(l.hom, l.codo); m.manga(l.hom, l.hom.clone().lerp(l.codo, .5)); m.ante(l.codo, l.mano); m.mano.position.copy(l.mano);
-      m.pie.position.copy(l.tob); m.pie.quaternion.copy(l.qpie) });
-  };
-  pintar.grupo = g; return pintar;
+const P = { polera2: mat('#1d4fd1', .8), blanco: mat('#f4f6fa', .55), labio: mat('#b96a5c', .6), iris: mat('#3b2a1e', .3), pielS: mat('#dc9c74', .7) };
+const perfil = puntos => new THREE.LatheGeometry(puntos.map(([y, r]) => new THREE.Vector2(r, y)), 28);
+// músculo: un sólido con relieve que se estira entre dos articulaciones
+function miembro(g, m, puntos) {
+  const x = malla(perfil(puntos), m, g);
+  return (p, q) => { const d = q.clone().sub(p), l = d.length() || 1e-4; x.position.copy(p); x.scale.set(1, l, 1); x.quaternion.setFromUnitVectors(ARRIBA, d.divideScalar(l)) };
+}
+const elipse = (g, m, p, s) => { const x = bola(g, m, 1); x.position.set(...p); x.scale.set(...s); return x };
+function mano(g, s) {
+  const h = new THREE.Group(); g.add(h);
+  const palma = malla(redonda(.05, .052, .03, .013), M.piel, h); palma.position.set(0, -.012, 0);
+  [-.0165, -.0055, .0055, .0165].forEach((x, i) => { const k = i === 0 || i === 3 ? .9 : 1; const a = V(x, .012, .004), b = V(x, .036 * k, .014), c = V(x, .022 * k, .03); tramo(h, M.piel, .0078, .007)(a, b); tramo(h, M.piel, .007, .006)(b, c) });
+  tramo(h, M.piel, .011, .009)(V(-s * .022, -.022, .006), V(-s * .03, .004, .022)); tramo(h, M.piel, .009, .0075)(V(-s * .03, .004, .022), V(-s * .016, .016, .03));
+  return h;
 }
 function zapato(g) {
   const z = new THREE.Group(); g.add(z);
-  const c = bola(z, M.zapato, 1); c.scale.set(.058, .05, .125); c.position.set(0, -.025, .045);
-  const s = malla(G.caja, M.suela, z); s.scale.set(.1, .022, .21); s.position.set(0, -.066, .045);
+  const suela = malla(redonda(.104, .026, .235, .012), M.suela, z); suela.position.set(0, -.064, .045);
+  const media = malla(redonda(.1, .016, .228, .007), P.blanco, z); media.position.set(0, -.048, .045);
+  elipse(z, M.zapato, [0, -.028, .04], [.05, .038, .112]); elipse(z, M.zapato, [0, -.036, .11], [.048, .028, .052]); elipse(z, M.zapato, [0, -.012, -.012], [.046, .042, .056]);
+  [.028, .052, .076].forEach((p, i) => { const c = malla(G.caja, M.corto, z); c.scale.set(.046 - i * .004, .006, .008); c.position.set(0, .011 - i * .007, p) });
   return z;
+}
+function rotulo(texto, color, ancho, alto) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = Math.round(512 * alto / ancho); const x = c.getContext('2d');
+  x.fillStyle = color; x.font = `800 ${Math.round(c.height * .82)}px system-ui, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(texto, 256, c.height / 2, 500);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  return new THREE.Mesh(new THREE.PlaneGeometry(ancho, alto), new THREE.MeshBasicMaterial({ map: t, transparent: true }));
+}
+function personaje(escena) {
+  const g = new THREE.Group(); escena.add(g);
+  const lado = s => ({ muslo: miembro(g, M.piel, [[0, .074], [.25, .075], [.55, .064], [.82, .05], [1, .048]]), corto: miembro(g, M.corto, [[0, .086], [.3, .087], [.7, .074], [.96, .067], [1, .06]]),
+    pierna: miembro(g, M.piel, [[0, .046], [.18, .052], [.36, .05], [.6, .036], [.85, .026], [1, .028]]), media: miembro(g, P.blanco, [[0, .031], [.15, .031], [1, .031]]),
+    brazo: miembro(g, M.piel, [[0, .044], [.3, .045], [.55, .049], [.75, .043], [1, .033]]), manga: miembro(g, M.polera, [[0, .055], [.4, .054], [.94, .05], [1, .046]]), ribete: miembro(g, P.blanco, [[0, .0515], [1, .0505]]),
+    ante: miembro(g, M.piel, [[0, .034], [.18, .041], [.45, .035], [.8, .024], [1, .022]]),
+    rodilla: bola(g, M.piel, .048), codo: bola(g, M.piel, .033), deltoides: bola(g, M.polera, .058), cadera: bola(g, M.corto, .086), trapecio: tramo(g, M.polera, .048, .032), mano: mano(g, s), pie: zapato(g) });
+  const lados = [lado(1), lado(-1)];
+  const pelvis = new THREE.Group(), pecho = new THREE.Group(); g.add(pelvis, pecho);
+  const corto = malla(perfil([[-.092, .001], [-.082, .07], [-.05, .128], [0, .15], [.045, .146], [.082, .134]]), M.corto, pelvis); corto.scale.z = .7;
+  const abd = malla(perfil([[.07, .133], [.12, .127], [.18, .126], [.24, .132], [.285, .135]]), M.polera, pelvis); abd.scale.z = .72;
+  const pretina = malla(perfil([[.064, .136], [.072, .1385], [.092, .136]]), P.blanco, pelvis); pretina.scale.z = .71;
+  const caja = malla(perfil([[-.035, .13], [.04, .139], [.11, .166], [.175, .181], [.222, .175], [.252, .14], [.272, .085], [.282, .05]]), M.polera, pecho); caja.scale.z = .66;
+  const frente = rotulo('NEWEN', '#ffffff', .15, .036); frente.position.set(0, .135, .1145); pecho.add(frente);
+  const espalda = rotulo('KIMÜN', '#ffffff', .17, .042); espalda.position.set(0, .15, -.1165); espalda.rotation.y = Math.PI; pecho.add(espalda);
+  const cuelloR = malla(perfil([[.27, .062], [.283, .058], [.29, .05]]), P.polera2, pecho); cuelloR.scale.z = .85;
+  const cuello = miembro(g, M.piel, [[0, .056], [.4, .047], [1, .046]]), cabeza = new THREE.Group(); g.add(cabeza);
+  elipse(cabeza, M.piel, [0, .012, -.004], [.1, .116, .108]); elipse(cabeza, M.piel, [0, -.036, .016], [.079, .078, .088]); elipse(cabeza, M.piel, [0, -.082, .062], [.033, .022, .028]);
+  const pelo = malla(new THREE.SphereGeometry(1, 28, 16, 0, Math.PI * 2, 0, Math.PI * .5), M.pelo, cabeza); pelo.scale.set(.107, .123, .117); pelo.position.set(0, .024, -.01); pelo.rotation.x = -.34;
+  elipse(cabeza, M.pelo, [0, .012, -.042], [.102, .094, .08]); elipse(cabeza, M.pelo, [.012, .103, .046], [.075, .034, .058]); elipse(cabeza, M.pelo, [-.035, .107, .02], [.062, .035, .065]);
+  [-1, 1].forEach(s => { elipse(cabeza, P.blanco, [s * .035, .008, .094], [.017, .0095, .008]); elipse(cabeza, P.iris, [s * .035, .008, .1015], [.0075, .0075, .004]);
+    const c = malla(redonda(.038, .009, .012, .004), M.pelo, cabeza); c.position.set(s * .036, .031, .1); c.rotation.z = -s * .08;
+    elipse(cabeza, M.piel, [s * .099, -.006, -.002], [.014, .027, .019]); elipse(cabeza, P.pielS, [s * .109, -.006, .001], [.006, .015, .01]) });
+  elipse(cabeza, M.piel, [0, -.014, .105], [.012, .026, .016]); elipse(cabeza, P.pielS, [0, -.028, .108], [.018, .011, .014]); elipse(cabeza, P.labio, [0, -.052, .097], [.024, .0075, .009]);
+  const pintar = (j, resp = 0) => {
+    pelvis.position.copy(j.cadera); pelvis.quaternion.copy(j.q); pecho.position.copy(j.medio); pecho.quaternion.copy(j.q2); pecho.scale.set(1 + resp * .012, 1, 1 + resp * .035);
+    const base = j.pecho.clone().addScaledVector(j.up, .025), cab = j.pecho.clone().addScaledVector(j.up, .03).addScaledVector(j.cuello, .17).addScaledVector(j.fwd, j.cz);
+    cuello(base, cab); cabeza.position.copy(cab); cabeza.quaternion.copy(j.qc);
+    j.lados.forEach((l, i) => { const m = lados[i], en = (a, b, k) => a.clone().lerp(b, k);
+      m.muslo(l.cad, l.rod); m.corto(l.cad, en(l.cad, l.rod, .62)); m.pierna(l.rod, l.tob); m.media(en(l.rod, l.tob, .82), l.tob); m.rodilla.position.copy(l.rod); m.cadera.position.copy(l.cad);
+      m.brazo(l.hom, l.codo); m.manga(l.hom, en(l.hom, l.codo, .52)); m.ribete(en(l.hom, l.codo, .47), en(l.hom, l.codo, .53)); m.ante(l.codo, l.mano); m.codo.position.copy(l.codo); m.deltoides.position.copy(l.hom);
+      m.trapecio(base.clone().addScaledVector(j.up, -.01), l.hom.clone().addScaledVector(j.up, .012));
+      const eje = l.mano.clone().sub(l.codo).normalize(), x = j.lat.clone().addScaledVector(eje, -j.lat.dot(eje));
+      if (x.lengthSq() < .05) x.copy(j.fwd).addScaledVector(eje, -j.fwd.dot(eje));
+      x.normalize(); m.mano.position.copy(l.mano); m.mano.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, eje, x.clone().cross(eje)));
+      m.pie.position.copy(l.tob); m.pie.quaternion.copy(l.qpie) });
+  };
+  pintar.grupo = g; return pintar;
 }
 
 /* ---------- cinemática ---------- */
@@ -125,24 +159,47 @@ function escenaBase() {
   return s;
 }
 const suave = v => v * v * v * (v * (v * 6 - 15) + 10);
-const ritmo = u => u < .36 ? suave(u / .36) : u < .46 ? 1 : u < .9 ? 1 - suave((u - .46) / .44) : 0;
+// fases como fracción de la repetición: esfuerzo, pausa, vuelta lenta, descanso
+const pieza = (u, a, p, b) => u < a ? suave(u / a) : u < a + p ? 1 : u < a + p + b ? 1 - suave((u - a - p) / b) : 0;
+const ritmo = (u, d) => d.seg ? pieza(u, .36, .1, .44) : d.baja ? pieza(u, .5, .1, .28) : pieza(u, .28, .12, .48);
+// en qué fase va la repetición, para acompañarla con la respiración
+export function fase(d, t) {
+  if (d.ciclo || d.mantener || d.seg || d.sinFase) return null;
+  const u = t % 1, [a, p, b] = d.baja ? [.5, .1, .28] : [.28, .12, .48];
+  const tramoA = d.baja ? 'vuelta' : 'fuerza', tramoB = d.baja ? 'fuerza' : 'vuelta';
+  return u < a ? tramoA : u < a + p ? 'pausa' : u < a + p + b ? tramoB : 'pausa';
+}
+export const segundos = d => d.seg || (d.ciclo || d.mantener ? 2.8 : 4.2);
 // postura en el instante t (en repeticiones)
 export function fotograma(d, t) {
   if (d.ciclo) return d.ciclo(t);
-  const u = t % 1, k = d.mantener ? .5 - .5 * Math.cos(t * Math.PI * 2 / 1.4) : ritmo(u);
+  const u = t % 1, k = d.mantener ? .5 - .5 * Math.cos(t * Math.PI * 2 / 1.4) : ritmo(u, d);
   let kA = k, kB = k;
   if (d.alterna) { const par = Math.floor(t) % 2 === 0; kA = par ? k : 0; kB = par ? 0 : k }
-  return postura(d.A, d.B, kA, kB, k, d.cruzado);
+  const o = postura(d.A, d.B, kA, kB, k, d.cruzado);
+  if (d.arco) { // las manos rodean las piernas en vez de ir en línea recta
+    const s = d.arco * Math.sin(Math.PI * k), z = v => v && [v[0], v[1], v[2] + s];
+    o.a = o.a.map(a => a.t ? { ...a, t: z(a.t) } : { ...a, u: z(a.u), f: z(a.f) });
+  }
+  return o;
 }
 const listo = o => o.a ? o : postura(o, o, 0, 0, 0);
+// piso de goma bajo la estación
+function colchoneta(s, caja) {
+  const w = Math.min(3, caja.max.x - caja.min.x + .3), l = Math.min(3, caja.max.z - caja.min.z + .3), cx = (caja.max.x + caja.min.x) / 2, cz = (caja.max.z + caja.min.z) / 2;
+  [[w, l, '#343b47', -.0045], [w - .1, l - .1, '#3f4754', -.0035]].forEach(([a, b, c, y]) => { const m = new THREE.Mesh(G.caja, mat(c, .97)); m.position.set(cx, y, cz); m.scale.set(a, .004, b); m.receiveShadow = true; s.add(m) });
+}
 export function montar(d) {
   const s = escenaBase(), yo = personaje(s), grupo = new THREE.Group(); s.add(grupo);
   const eqs = (d.eq || []).map(e => { const g = new THREE.Group(); g.name = Array.isArray(e) ? e[0] : e; grupo.add(g); return equipo(g, e) }).filter(Boolean);
-  const pintar = t => { const j = esqueleto(listo(fotograma(d, t))); yo(j); eqs.forEach(f => f(j, t)) };
+  const pintar = t => { const j = esqueleto(listo(fotograma(d, t))), u = t % 1, f = fase(d, t);
+    // el pecho se llena en la vuelta y se vacía en el esfuerzo
+    yo(j, f ? (d.baja ? (u < .6 ? suave(Math.min(1, u / .5)) : 1 - suave(Math.min(1, (u - .6) / .28))) : (u < .4 ? 1 - suave(Math.min(1, u / .28)) : suave(Math.min(1, (u - .4) / .48)))) : .5 + .5 * Math.sin(t * Math.PI * 2)); eqs.forEach(f => f(j, t)) };
   // encuadre: la persona con algo de máquina alrededor (se puede alejar con los dedos)
   const persona = new THREE.Box3(), todo = new THREE.Box3();
   for (const t of [0, .2, .4, .65, 1.2, 1.4]) { pintar(t); s.updateMatrixWorld(true); persona.expandByObject(yo.grupo); todo.expandByObject(yo.grupo); todo.expandByObject(grupo) }
   pintar(0);
+  if ((d.eq || []).length) colchoneta(s, todo);
   const rp = persona.getSize(V()).length() / 2, rt = todo.getSize(V()).length() / 2;
   const radio = Math.max(.75, Math.min(rt, Math.max(rp * 1.28, 1.05)));
   const centro = persona.getCenter(V()).lerp(todo.getCenter(V()), .35);
@@ -165,7 +222,7 @@ export function control(lienzo, inicio) {
   return c;
 }
 export function definicion(nombre) { return buscar(nombre) }
-export function mostrar(caja, nombre, dialogo) {
+export function mostrar(caja, nombre, dialogo, alFase) {
   const d = buscar(nombre); if (!d) return null;
   if (!motor) { motor = crearMotor(); preparar(motor) }
   const lienzo = motor.domElement; caja.replaceChildren(lienzo);
@@ -176,8 +233,8 @@ export function mostrar(caja, nombre, dialogo) {
   const paso = ahora => {
     if (!dialogo.open || lienzo.turno !== turno) return;
     const dt = antes ? Math.min(ahora - antes, 60) / 1000 : 0; antes = ahora;
-    t += dt / (d.seg || 2.8); if (v.auto) v.ang += dt * Math.PI * 2 / 14;
-    m.pintar(t); m.mirar(v.ang, v.alt, v.zoom); motor.render(m.escena, m.cam); requestAnimationFrame(paso);
+    t += dt / segundos(d); if (v.auto) v.ang += dt * Math.PI * 2 / 14;
+    m.pintar(t); m.mirar(v.ang, v.alt, v.zoom); motor.render(m.escena, m.cam); if (alFase) alFase(fase(d, t)); requestAnimationFrame(paso);
   };
   m.pintar(0); m.mirar(v.ang, v.alt, v.zoom); motor.render(m.escena, m.cam); requestAnimationFrame(paso);
   return d;
