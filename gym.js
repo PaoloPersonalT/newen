@@ -4,7 +4,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), ARRIBA = V(0, 1, 0), RAD = Math.PI / 180;
 export const mat = (color, rough = .65, metal = 0) => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal });
 export const M = { piel: mat('#e6ae86'), polera: mat('#2563eb'), corto: mat('#1e293b'), pelo: mat('#3a2416', .9), zapato: mat('#f8fafc', .5), suela: mat('#10b981'), ojo: mat('#1f2937'),
-  acero: mat('#3b424d', .38, .65), cromo: mat('#e2e8f0', .16, 1), goma: mat('#15181d', .85), cojin: mat('#1b1e24', .6), placa: mat('#22262e', .45, .55), disco: mat('#181b20', .55, .25),
+  acero: mat('#3b424d', .38, .75), cromo: mat('#e2e8f0', .14, .95), goma: mat('#15181d', .85, .05), cojin: mat('#1b1e24', .6, 0), placa: mat('#22262e', .38, .75), disco: mat('#181b20', .85, .05),
   rojo: mat('#d9363e', .5, .15), azul: mat('#2f6fe0', .5, .15), amarillo: mat('#eab308', .5), madera: mat('#b98048', .75), maderaO: mat('#7a5230', .8), pantalla: new THREE.MeshBasicMaterial({ color: '#38e0b0' }),
   cable: mat('#0c0e12', .5, .4), cuerda: mat('#c9973f', .95), banda: mat('#f43f5e', .6), pelota: mat('#0ea5e9', .55), tela: mat('#e5e7eb', .9), pared: mat('#aab6c9', .95) };
 export const G = { esfera: new THREE.SphereGeometry(1, 24, 18), caja: new THREE.BoxGeometry(1, 1, 1) };
@@ -106,14 +106,16 @@ export function equipo(g, def) {
       const c = [linea(g, M.goma, .012), linea(g, M.goma, .012)]; return j => { x.position.copy(p[0] === 'I' ? mano(j, 0) : medio(j)); if (p[0] !== 'I') c.forEach((v, i) => v(mano(j, i), x.position.clone().add(V((i ? -1 : 1) * .1, -.05, 0)))) } }
 
     /* poleas: torre con placas, cable por las roldanas y agarre */
-    case 'polea': { const [a, modo = 'ambas'] = p, doble = modo === 'doble';
+    case 'polea': { const [a, modo = 'ambas', brazo] = p, doble = modo === 'doble';
       const torres = (doble ? [1, -1] : [null]).map(s => {
         const x = s === null ? a[0] : s * a[0], y = a[1], z = a[2], d = (doble || Math.abs(x) > Math.abs(z)) ? V(Math.sign(x) || 1, 0, 0) : V(0, 0, Math.sign(z) || 1);
-        const alto = Math.max(y + .12, 1.95), base = V(x, 0, z).addScaledVector(d, .17), rot = Math.atan2(d.x, d.z);
+        const alto = Math.max(y + .12, 1.95), base = V(x, 0, brazo ?? z).addScaledVector(d, .17), rot = Math.atan2(d.x, d.z);
         const t = torre(g, base.x, base.z, alto, doble ? j => mano(j, s > 0 ? 0 : 1) : medio, rot);
         const col = base.clone().addScaledVector(d, -.1).setY(alto - .04);
+        if (brazo !== undefined) { // brazo superior desde la columna hasta la polea
+          tubo(g, [x, y + .1, brazo + .07], [x, y + .1, z - .05], .034); tubo(g, [x, y + .1, z], [x, y + .03, z], .016); polea(g, [x, y + .06, brazo + .07], 'x'); tubo(g, [x, y + .165, brazo + .07], [x, y + .11, z], .006, M.cable) }
         tubo(g, col, col.clone().setY(.05), .006, M.cable); tubo(g, t.cima.clone().setY(alto - .04), col, .02);
-        bloque(g, M.acero, [(x + col.x) / 2, y, (z + col.z) / 2], [.07, .09, .07]); polea(g, [x, y, z], Math.abs(d.x) ? 'z' : 'x');
+        if (brazo === undefined) bloque(g, M.acero, [(x + col.x) / 2, y, (z + col.z) / 2], [.07, .09, .07]); polea(g, [x, y, z], Math.abs(d.x) ? 'z' : 'x');
         return { t, exit: V(x, y, z) } });
       if (doble) tubo(g, torres[0].t.cima, torres[1].t.cima, .036);
       const sube = j => torres.forEach(o => o.t.mover(j));
@@ -136,11 +138,13 @@ export function equipo(g, def) {
       return j => { t.mover(j); asas.forEach((a, i) => { const s = i ? -1 : 1, o = V(s * piv[0], piv[1], piv[2]), h = en === 'codo' ? j.lados[i].codo.clone().add(V(s * .1, .05, 0)) : mano(j, i), d = h.clone().sub(o).normalize();
         a.b(o, h); const c = o.clone().addScaledVector(d, -.22); a.k(o, c); a.p.position.copy(c); const f = mano(j, i).clone().sub(j.lados[i].codo).normalize(), eje = (en !== 'codo' && Math.abs(f.y) > .6 ? j.fwd.clone().addScaledVector(f, -f.dot(j.fwd)).normalize() : V(0, 1, 0)).multiplyScalar(.07); a.a(h.clone().sub(eje), h.clone().add(eje)) }) } }
     case 'maqPierna': { // extensión y curl: eje en la rodilla, rodillo en el tobillo y placas al costado
-      const [des = [0, 0, 0], lado = .62] = p; let listo = null;
+      const [cara = 1, lado = .62] = p; let listo = null;
+      // punto de apoyo: parte baja de la canilla, por delante (extensión) o por detrás (curl)
+      const apoyo = j => { const k = rodillas(j), t = tobillos(j), u = t.clone().sub(k).normalize(); return k.lerp(t, .82).add(V(0, u.z, -u.y).normalize().multiplyScalar(.108 * cara)) };
       return j => { if (!listo) { const k = rodillas(j), t = torre(g, lado + .1, k.z - .2, 1.35, tobillos, Math.PI / 2);
           tubo(g, [.34, .04, k.z], [.34, k.y, k.z], .034); tubo(g, [.34, .04, k.z], [lado, .04, k.z - .2], .03); tubo(g, [-.3, .04, k.z], [.34, .04, k.z], .03); tubo(g, [.34, k.y, k.z], t.cima, .014, M.cable);
           disco(g, M.cromo, .07, .08, [.33, k.y, k.z]); disco(g, M.goma, .05, .095, [.33, k.y, k.z]); listo = { o: V(.3, k.y, k.z), t, brazo: linea(g, M.acero, .028), eje: linea(g, M.cromo, .016), rod: linea(g, M.cojin, .066), tapa: [bola(g, M.cromo, .025), bola(g, M.cromo, .025)] } }
-        listo.t.mover(j); const c = tobillos(j).add(V(...des)); listo.brazo(listo.o, V(.3, c.y, c.z)); listo.eje(V(.3, c.y, c.z), V(-.22, c.y, c.z)); listo.rod(c.clone().add(V(-.17, 0, 0)), c.clone().add(V(.17, 0, 0))); listo.tapa[0].position.set(-.24, c.y, c.z); listo.tapa[1].position.set(.3, c.y, c.z) } }
+        listo.t.mover(j); const c = apoyo(j); listo.brazo(listo.o, V(.3, c.y, c.z)); listo.eje(V(.3, c.y, c.z), V(-.22, c.y, c.z)); listo.rod(c.clone().add(V(-.17, 0, 0)), c.clone().add(V(.17, 0, 0))); listo.tapa[0].position.set(-.24, c.y, c.z); listo.tapa[1].position.set(.3, c.y, c.z) } }
     case 'rodillo': { const [en, des = [0, 0, 0]] = p; const r = linea(g, M.cojin, .068), e = linea(g, M.acero, .02), s = linea(g, M.acero, .03);
       return j => { const c = (en === 'tobillo' ? tobillos(j) : en === 'muslo' ? j.lados[0].rod.clone().lerp(j.lados[0].cad, .25).add(j.lados[1].rod.clone().lerp(j.lados[1].cad, .25)).multiplyScalar(.5) : rodillas(j)).add(V(...des)); r(c.clone().add(V(-.2, 0, 0)), c.clone().add(V(.2, 0, 0))); e(c.clone().add(V(-.27, 0, 0)), c.clone().add(V(.33, 0, 0))); s(c.clone().add(V(.33, 0, 0)), V(.33, .03, c.z)) } }
     case 'prensa': { // prensa de 45°: carro sobre rieles con discos

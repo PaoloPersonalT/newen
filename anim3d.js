@@ -1,8 +1,13 @@
 // Animaciones 3D de Newen ka Kimün: un movimiento por ejercicio, con giro de 360°.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
-import { buscar } from './movimientos.js?v=6';
-import { V, ARRIBA, RAD, mat, M, G, malla, bola, tramo, redonda, equipo } from './gym.js?v=6';
+import { buscar } from './movimientos.js?v=8';
+import { V, ARRIBA, RAD, mat, M, G, malla, bola, tramo, redonda, equipo } from './gym.js?v=8';
 
+// modelo humano con esqueleto; si el equipo no puede cargarlo se usa la figura simple
+let atleta = null;
+let REGLAS = null;
+try { REGLAS = await import('./atleta.js?v=8'); atleta = await REGLAS.cargar() } catch (e) { console.warn('No se pudo cargar el modelo 3D', e) }
+let conMusculos = true;
 const L = { torso: .52, brazo: .29, ante: .27, muslo: .44, pierna: .43, hombro: .2, cadera: .1 };
 
 /* ---------- personaje ---------- */
@@ -35,7 +40,21 @@ function rotulo(texto, color, ancho, alto) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   return new THREE.Mesh(new THREE.PlaneGeometry(ancho, alto), new THREE.MeshBasicMaterial({ map: t, transparent: true }));
 }
-function personaje(escena) {
+function personaje(escena, d) {
+  if (atleta) {
+    escena.add(atleta.raiz);
+    const eq = (d.eq || []).map(e => Array.isArray(e) ? e[0] : e).join(' '), nombre = d.nombre || '';
+    const cierra = /barra|ez|mancuerna|rusa|polea|paralelas|smith|palanca|disco|rueda|soga|cuerdas|remoErg|ski|trineo|mochila|bici|eliptica/i.test(eq);
+    const tipo = /supin|Curl (de b|con|concentrado|predicador|inclinado|alterno)/i.test(nombre) && !/martillo|femoral/i.test(nombre) ? 'supino'
+      : /neutro|martillo|paralelas|triángulo|cuerda|Remo con mancuerna|Zancada|búlgara|Encogimientos|concentrado sentado.*martillo/i.test(nombre) || /mancuernasNeutro|mancuernaIN/.test(eq) ? 'neutro' : 'prono';
+    atleta.pintarMusculos(conMusculos ? d.musculos : []);
+    const info = { cierra, agarre: () => tipo };
+    // con una sola mancuerna sujeta por las dos manos, se juntan en el agarre
+    const juntas = eq.includes('mancuernaCopa'), unir = j => { const m = j.lados[0].mano.clone().lerp(j.lados[1].mano, .5); return { ...j, lados: j.lados.map(l => ({ ...l, mano: l.mano.clone().lerp(m, .72) })) } };
+    const pintar = (j, resp = 0) => atleta.pintar(juntas ? unir(j) : j, info, resp);
+    pintar.caja = (b, j) => { const cab = j.pecho.clone().addScaledVector(j.cuello, .3); [cab, j.cadera, ...j.lados.flatMap(l => [l.hom, l.codo, l.mano, l.rod, l.tob])].forEach(p => { b.expandByPoint(p.clone().addScalar(.09)); b.expandByPoint(p.clone().addScalar(-.09)) }) };
+    return pintar;
+  }
   const g = new THREE.Group(); escena.add(g);
   const lado = s => ({ muslo: miembro(g, M.piel, [[0, .074], [.25, .075], [.55, .064], [.82, .05], [1, .048]]), corto: miembro(g, M.corto, [[0, .086], [.3, .087], [.7, .074], [.96, .067], [1, .06]]),
     pierna: miembro(g, M.piel, [[0, .046], [.18, .052], [.36, .05], [.6, .036], [.85, .026], [1, .028]]), media: miembro(g, P.blanco, [[0, .031], [.15, .031], [1, .031]]),
@@ -72,7 +91,7 @@ function personaje(escena) {
       x.normalize(); m.mano.position.copy(l.mano); m.mano.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, eje, x.clone().cross(eje)));
       m.pie.position.copy(l.tob); m.pie.quaternion.copy(l.qpie) });
   };
-  pintar.grupo = g; return pintar;
+  pintar.caja = b => { g.updateMatrixWorld(true); b.expandByObject(g) }; return pintar;
 }
 
 /* ---------- cinemática ---------- */
@@ -142,16 +161,28 @@ function crearMotor() {
 }
 let entorno = null;
 export const preparar = render => entorno ||= ambiente(render);
-// reflejos suaves para que los metales se vean como metal
+// entorno neutro de estudio para los reflejos
+let Sala = null;
+try { Sala = (await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js')).RoomEnvironment } catch (e) { console.warn('Sin RoomEnvironment', e) }
 function ambiente(render) {
-  const s = new THREE.Scene(); s.background = new THREE.Color('#7b8597');
-  [[0, 5, 0, 6, 6], [-5, 2, 1, 1, 4], [5, 3, -2, 1, 4], [0, 2, 5, 4, 1]].forEach(([x, y, z, w, h]) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: '#ffffff', side: THREE.DoubleSide })); p.position.set(x, y, z); p.lookAt(0, 1, 0); s.add(p) });
+  let s = Sala && new Sala(render);
+  if (!s) { s = new THREE.Scene(); s.background = new THREE.Color('#9aa3b5') }
   return new THREE.PMREMGenerator(render).fromScene(s, .04).texture;
 }
+// sombra de contacto: mancha suave bajo lo que toca el suelo
+let mancha = null;
+function contacto(s, w, l, fuerza = .55) {
+  if (!mancha) { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 6, 64, 64, 63); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(.55, 'rgba(0,0,0,.55)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); mancha = new THREE.CanvasTexture(c) }
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: mancha, transparent: true, opacity: fuerza, depthWrite: false }));
+  m.rotation.x = -Math.PI / 2; m.scale.set(w, l, 1); m.position.y = .0015; m.renderOrder = 1; s.add(m); return m;
+}
 function escenaBase() {
-  const s = new THREE.Scene(); s.background = new THREE.Color('#dfe6f2'); s.environment = entorno;
-  s.add(new THREE.HemisphereLight('#ffffff', '#5b6475', .9));
-  const sol = new THREE.DirectionalLight('#ffffff', 1.6); sol.position.set(1.8, 3.8, 2.2); sol.castShadow = true; sol.shadow.mapSize.set(1024, 1024);
+  const s = new THREE.Scene(); s.background = new THREE.Color('#c9d3e4'); s.environment = entorno;
+  s.add(new THREE.HemisphereLight('#f4f7ff', '#3d465c', .35));
+  // tres puntos: principal cálida, relleno suave y recorte frío desde atrás
+  const relleno = new THREE.DirectionalLight('#e8eeff', .55); relleno.position.set(-2.8, 1.8, 1.6); s.add(relleno);
+  const recorte = new THREE.DirectionalLight('#8fbcff', 1.7); recorte.position.set(-1.6, 2.6, -2.8); s.add(recorte);
+  const sol = new THREE.DirectionalLight('#ffe4c2', 1.9); sol.position.set(1.8, 3.8, 2.2); sol.castShadow = true; sol.shadow.mapSize.set(1024, 1024);
   Object.assign(sol.shadow.camera, { left: -2.6, right: 2.6, top: 3, bottom: -2.6 }); sol.shadow.normalBias = .02; s.add(sol);
   const suelo = new THREE.Mesh(new THREE.CircleGeometry(3.2, 72), mat('#7d8699', .95)); suelo.rotation.x = -Math.PI / 2; suelo.position.y = -.006; suelo.receiveShadow = true; s.add(suelo);
   const junta = new THREE.MeshBasicMaterial({ color: '#6d7689' });
@@ -161,6 +192,7 @@ function escenaBase() {
 const suave = v => v * v * v * (v * (v * 6 - 15) + 10);
 // fases como fracción de la repetición: esfuerzo, pausa, vuelta lenta, descanso
 const pieza = (u, a, p, b) => u < a ? suave(u / a) : u < a + p ? 1 : u < a + p + b ? 1 - suave((u - a - p) / b) : 0;
+const musculosDe = n => atleta ? REGLAS.musculosDe(n) : [];
 const ritmo = (u, d) => d.seg ? pieza(u, .36, .1, .44) : d.baja ? pieza(u, .5, .1, .28) : pieza(u, .28, .12, .48);
 // en qué fase va la repetición, para acompañarla con la respiración
 export function fase(d, t) {
@@ -190,20 +222,28 @@ function colchoneta(s, caja) {
   [[w, l, '#343b47', -.0045], [w - .1, l - .1, '#3f4754', -.0035]].forEach(([a, b, c, y]) => { const m = new THREE.Mesh(G.caja, mat(c, .97)); m.position.set(cx, y, cz); m.scale.set(a, .004, b); m.receiveShadow = true; s.add(m) });
 }
 export function montar(d) {
-  const s = escenaBase(), yo = personaje(s), grupo = new THREE.Group(); s.add(grupo);
+  d.musculos = musculosDe(d.nombre || '');
+  const s = escenaBase(), yo = personaje(s, d), grupo = new THREE.Group(); s.add(grupo); let pies = [];
   const eqs = (d.eq || []).map(e => { const g = new THREE.Group(); g.name = Array.isArray(e) ? e[0] : e; grupo.add(g); return equipo(g, e) }).filter(Boolean);
   const pintar = t => { const j = esqueleto(listo(fotograma(d, t))), u = t % 1, f = fase(d, t);
     // el pecho se llena en la vuelta y se vacía en el esfuerzo
+    j.lados.forEach((l, i) => { const h = Math.max(0, l.tob.y - .09); pies[i] && (pies[i].position.set(l.tob.x, .0017, l.tob.z + .03), pies[i].material.opacity = .6 * Math.max(0, 1 - h / .3)) });
     yo(j, f ? (d.baja ? (u < .6 ? suave(Math.min(1, u / .5)) : 1 - suave(Math.min(1, (u - .6) / .28))) : (u < .4 ? 1 - suave(Math.min(1, u / .28)) : suave(Math.min(1, (u - .4) / .48)))) : .5 + .5 * Math.sin(t * Math.PI * 2)); eqs.forEach(f => f(j, t)) };
   // encuadre: la persona con algo de máquina alrededor (se puede alejar con los dedos)
   const persona = new THREE.Box3(), todo = new THREE.Box3();
-  for (const t of [0, .2, .4, .65, 1.2, 1.4]) { pintar(t); s.updateMatrixWorld(true); persona.expandByObject(yo.grupo); todo.expandByObject(yo.grupo); todo.expandByObject(grupo) }
+  for (const t of [0, .2, .4, .65, 1.2, 1.4]) { pintar(t); s.updateMatrixWorld(true); const j = esqueleto(listo(fotograma(d, t))); yo.caja(persona, j); yo.caja(todo, j); todo.expandByObject(grupo) }
   pintar(0);
   if ((d.eq || []).length) colchoneta(s, todo);
+  s.updateMatrixWorld(true);
+  // solo lo que está fijo en el suelo: lo que se mueve (barras, mancuernas) no deja mancha
+  const bases = [], quietos = t => { pintar(t); s.updateMatrixWorld(true); const m = new Map(); grupo.traverse(o => { if (o.isMesh) m.set(o, new THREE.Box3().setFromObject(o)) }); return m };
+  const otra = quietos(.45), una = quietos(0);
+  una.forEach((b, o) => { const q = otra.get(o); if (!q || q.min.distanceTo(b.min) > .02 || b.min.y > .06) return; const t = b.getSize(V()), c = b.getCenter(V()); if (t.x < 1.6 && t.z < 1.6 && !bases.some(x => Math.hypot(x.x - c.x, x.z - c.z) < .15)) { bases.push(c); contacto(s, t.x + .16, t.z + .16, .45).position.set(c.x, .0015, c.z) } });
+  pies = [contacto(s, .24, .4), contacto(s, .24, .4)]; pintar(0);
   const rp = persona.getSize(V()).length() / 2, rt = todo.getSize(V()).length() / 2;
   const radio = Math.max(.75, Math.min(rt, Math.max(rp * 1.28, 1.05)));
   const centro = persona.getCenter(V()).lerp(todo.getCenter(V()), .35);
-  const cam = new THREE.PerspectiveCamera(30, 1, .05, 40), dist = radio / Math.sin(15 * RAD) * .93 * (d.zoom || 1);
+  const cam = new THREE.PerspectiveCamera(35, 1, .05, 40), dist = radio / Math.sin(17.5 * RAD) * .93 * (d.zoom || 1);
   const mira = d.zoom ? centro.clone().setY(1.46) : centro;
   const mirar = (ang, alt = d.elev ?? 16, zoom = 1) => { const el = alt * RAD, r = dist / zoom; cam.position.set(mira.x + Math.sin(ang) * Math.cos(el) * r, Math.max(.08, mira.y + Math.sin(el) * r), mira.z + Math.cos(ang) * Math.cos(el) * r); cam.lookAt(mira) };
   return { escena: s, cam, pintar, mirar, grupo, huesos: t => esqueleto(listo(fotograma(d, t))) };
@@ -221,9 +261,15 @@ export function control(lienzo, inicio) {
   lienzo.onwheel = e => { e.preventDefault(); c.auto = false; c.zoom *= Math.exp(-e.deltaY * .0012); limitar() };
   return c;
 }
-export function definicion(nombre) { return buscar(nombre) }
-export function mostrar(caja, nombre, dialogo, alFase) {
-  const d = buscar(nombre); if (!d) return null;
+export function definicion(nombre) { const d = buscar(nombre); if (d) d.nombre = nombre; return d }
+// mapa muscular: se puede apagar; devuelve el texto de lo que trabaja
+export function resaltar(d, si) {
+  if (si !== undefined) { conMusculos = si; atleta?.pintarMusculos(si ? d.musculos : []) }
+  return d.musculos?.length ? REGLAS.nombreMusculos(d.musculos) : '';
+}
+export function mostrar(caja, nombre, dialogo, alFase, musculos = true) {
+  const d = definicion(nombre); if (!d) return null;
+  conMusculos = musculos;
   if (!motor) { motor = crearMotor(); preparar(motor) }
   const lienzo = motor.domElement; caja.replaceChildren(lienzo);
   lienzo.setAttribute('role', 'img'); lienzo.setAttribute('aria-label', d.c + ': figura en 3D haciendo el ejercicio');

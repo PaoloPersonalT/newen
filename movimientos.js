@@ -51,7 +51,7 @@ const colgado = (y, o = {}) => ({ hip: [0, y, 0], a: T(.42, 2.12, 0, [1, -.5, 0]
 m('Dominadas pronas estrictas', 'Sube hasta pasar el mentón sobre la barra', colgado(1.07, { hip: [0, 1.07, -.03] }), colgado(1.47, { p: -13, hip: [0, 1.47, -.03] }), { eq: [['barraFija', 2.12, 0]] });
 const jalon = (o = {}) => sentado({ p: -10, ...o });
 const eqJalon = [...eqAsiento, ['rodillo', 'muslo', [0, .12, 0]]];
-m('Jalón al pecho en polea alta con agarre amplio', 'Agarre ancho: lleva la barra al pecho', jalon({ p: -12, a: D([.6, 1, .15], [.35, 1, .15]) }), jalon({ p: -19, a: D([.9, -.5, .32], [-.16, 1, .36]) }), { eq: [...eqJalon, ['polea', [0, 2.15, .55], 'barra']] });
+m('Jalón al pecho en polea alta con agarre amplio', 'Agarre ancho: lleva la barra al pecho', jalon({ p: -12, a: D([.6, 1, .15], [.35, 1, .15]) }), jalon({ p: -19, a: D([.9, -.5, .32], [-.16, 1, .36]) }), { eq: [...eqJalon, ['polea', [0, 2.15, -.06], 'barra', .92]] });
 m('Jalón al pecho con agarre neutro cerrado', 'Manos juntas: codos pegados al cuerpo', jalon({ a: D([.05, .95, .35], [-.15, 1, .2]) }), jalon({ a: D([.25, -.9, .15], [-.45, .75, .6]) }), { eq: [...eqJalon, ['polea', [0, 2.15, .5]]] });
 { const o = { p: 82, hip: [0, .72, -.28] };
 m('Remo con barra inclinado (Pendlay / pronado)', 'Lleva la barra desde el suelo al abdomen', inclinadoRemo({ ...o, a: T(.26, .25, .3, [.6, .3, -.7]) }), inclinadoRemo({ ...o, a: T(.27, .59, .1, [.6, .7, -.5]) }), { eq: ['barra'] }) }
@@ -72,9 +72,9 @@ m('Sentadilla trasera con barra (high bar / low bar)', 'Baja la cadera con la ba
 const rack = D([.3, -.45, .85], [-.25, .9, -.3]);
 m('Sentadilla frontal con barra o mancuernas', 'Barra adelante y torso erguido', { a: rack, l: F(.18) }, sentadilla({ a: rack, p: 18, hip: [0, .5, -.16] }), { eq: [['rack', -.45, 1.33], 'barra'] });
 m('Prensa inclinada de piernas', 'Empuja la plataforma sin bloquear rodillas', { hip: [0, .42, -.1], p: -48, a: T(.3, .38, -.08), l: F(.17, .98, .52, [.3, 1, -.3]) }, { hip: [0, .42, -.1], p: -48, a: T(.3, .38, -.08), l: F(.17, .68, .28, [.5, 1, -.3]) }, { eq: [['caja', [0, .25, -.1], [.4, .1, .3]], ['respaldo', [0, .285, -.19], [0, .805, -.77]], 'prensa'], ang: 1.3 });
-m('Extensión de cuádriceps en máquina sentada', 'Estira las rodillas y baja con control', sentado({ hip: [0, .72, 0], p: -12, a: T(.27, .66, .02), l: PIERNA([0, -.05, 1], [0, -1, -.15]) }), sentado({ hip: [0, .72, 0], p: -12, a: T(.27, .66, .02), l: PIERNA([0, -.05, 1], [0, -.08, 1], [0, 1, 0]) }), { eq: [['banco', .63, -.2, .28], ['respaldo', [0, .66, -.18], [0, 1.25, -.3]], ['maqPierna', [0, .02, .1]]] });
-m('Curl femoral tumbado en máquina', 'Boca abajo: lleva los talones a los glúteos', { hip: [0, .64, 0], p: 90, cab: -25, a: T(.2, .42, .62), l: PIERNA([0, 0, -1], [0, 0, -1], [0, -1, 0]) }, { hip: [0, .64, 0], p: 90, cab: -25, a: T(.2, .42, .62), l: PIERNA([0, 0, -1], [0, 1, .35], [0, 0, -1]) }, { eq: [['banco', .535, -.35, .62], ['maqPierna', [0, .09, 0]]] });
-m('Curl femoral sentado en máquina', 'Sentado: empuja el rodillo hacia atrás', sentado({ hip: [0, .72, 0], p: -12, a: T(.25, .7, .2), l: PIERNA([0, 0, 1], [0, -.15, 1], [0, 1, 0]) }), sentado({ hip: [0, .72, 0], p: -12, a: T(.25, .7, .2), l: PIERNA([0, 0, 1], [0, -.9, -.45]) }), { eq: [['banco', .63, -.2, .25], ['respaldo', [0, .66, -.18], [0, 1.25, -.3]], ['maqPierna', [0, -.09, 0]], ['rodillo', 'muslo', [0, .12, 0]]] });
+m('Extensión de cuádriceps en máquina sentada', 'Estira las rodillas y baja con control', sentado({ hip: [0, .72, 0], p: -12, a: T(.27, .66, .02), l: PIERNA([0, -.05, 1], [0, -1, -.15]) }), sentado({ hip: [0, .72, 0], p: -12, a: T(.27, .66, .02), l: PIERNA([0, -.05, 1], [0, -.08, 1], [0, 1, 0]) }), { eq: [['banco', .63, -.2, .28], ['respaldo', [0, .66, -.18], [0, 1.25, -.3]], ['maqPierna', 1]] });
+m('Curl femoral tumbado en máquina', 'Boca abajo: lleva los talones a los glúteos', { hip: [0, .64, 0], p: 90, cab: -25, a: T(.2, .42, .62), l: PIERNA([0, 0, -1], [0, 0, -1], [0, -1, 0]) }, { hip: [0, .64, 0], p: 90, cab: -25, a: T(.2, .42, .62), l: PIERNA([0, 0, -1], [0, 1, .35], [0, 0, -1]) }, { eq: [['banco', .535, -.35, .62], ['maqPierna', -1]] });
+m('Curl femoral sentado en máquina', 'Sentado: empuja el rodillo hacia atrás', sentado({ hip: [0, .72, 0], p: -12, a: T(.25, .7, .2), l: PIERNA([0, 0, 1], [0, -.15, 1], [0, 1, 0]) }), sentado({ hip: [0, .72, 0], p: -12, a: T(.25, .7, .2), l: PIERNA([0, 0, 1], [0, -.9, -.45]) }), { eq: [['banco', .63, -.2, .25], ['respaldo', [0, .66, -.18], [0, 1.25, -.3]], ['maqPierna', -1], ['rodillo', 'muslo', [0, .12, 0]]] });
 m('Peso muerto rumano con barra o mancuernas', 'Cadera atrás, piernas casi rectas', { a: bajo }, bisagra({ a: D([.1, -.47, .88], [.05, -.47, .88]) }), { eq: ['barra'] });
 m('Hip thrust con barra o en máquina', 'Espalda en el banco: sube la cadera', { hip: [0, .2, .06], p: -50, cab: 25, a: T(.34, .3, .12, [1, 1, 0]), l: F(.17, .08, .62, [0, 1, 0]) }, { hip: [0, .52, .17], p: -90, cab: 35, a: T(.34, .62, .2, [1, 1, 0]), l: F(.17, .08, .62, [0, 1, 0]) }, { eq: [['caja', [0, .22, -.52], [1, .44, .26]], 'barraCadera', ] });
 m('Puente de glúteo en suelo o banca', 'Aprieta los glúteos y sube la cadera', acostado(), acostado({ hip: [0, .375, -.06], p: -118 }));
@@ -272,6 +272,12 @@ export function buscar(nombre) {
   MOV['Remo con barra inclinado (Pendlay / pronado)'].arco = .08;
   // movilidad: sin indicador de esfuerzo
   Object.keys(MOV).filter(n => /Retracción|Extensión torácica|Ángeles en pared|Activación escapular|Estiramiento|Dorsiflexión|Basculación|Dead bug|Bird-dog/.test(n)).forEach(n => MOV[n].sinFase = true);
+  // que la pared no tape a la persona
+  Object.keys(MOV).filter(n => /Dorsiflexión/.test(n)).forEach(n => MOV[n].ang = 1.55);
+  // pies fijos: el mismo apoyo al inicio y al final del recorrido
+  Object.keys(MOV).filter(n => /Sentadilla (trasera|frontal)|Thrusters|Kettlebell swings|Remo invertido/.test(n)).forEach(n => { const d = MOV[n]; if (d.A?.l?.t && d.B?.l) d.B.l = { ...d.B.l, t: d.A.l.t } });
+  // extensión y curl: la cámara parte por el lado sin torre para que se vea la pierna
+  Object.keys(MOV).filter(n => /Extensión de cuádriceps|Curl femoral (sentado|tumbado)/.test(n)).forEach(n => MOV[n].ang = -1.15);
   // sentadillas: puntas un poco hacia afuera y rodillas siguiendo la punta del pie
   ['Sentadilla trasera con barra (high bar / low bar)', 'Sentadilla frontal con barra o mancuernas', 'Sentadilla al aire o a silla/sofá'].forEach(n => { const d = MOV[n]; [d.A, d.B].forEach(p => { if (p.l) p.l = { ...p.l, pie: [.32, 0, 1], polo: [.32, 0, 1] } }) });
 }

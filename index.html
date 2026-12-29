@@ -11,6 +11,7 @@
 <meta name="theme-color" content="#0c2a6b">
 <meta name="claude:search" content="Newen ka Kimün es un prototipo de app de entrenamiento personal. El entrenador gestiona clientes y ejercicios, y el cliente registra sus series y pide ayuda. Tiene temas Clásico, Cyber y Coquette.">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Outfit:wght@500;600;700;800&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
 <style>
 :root{--bg:#f3f7f5;--card:#fff;--ink:#0d241d;--mute:#52685f;--line:#d5e1dc;--go:#10b981;--deep:#073b2e;--bad:#b42318;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#081511;--card:#10221c;--ink:#e8f4ef;--mute:#98b0a6;--line:#24423700;--line:#244237;--bad:#ff8a7a;color-scheme:dark}}
@@ -62,6 +63,7 @@ dialog::backdrop{opacity:0;transition:opacity .26s,overlay .26s allow-discrete,d
 dialog[open]::backdrop{opacity:1}
 @starting-style{dialog[open]{opacity:0;transform:translateY(22px) scale(.96)}dialog[open]::backdrop{opacity:0}}
 #aF{display:block;width:max-content;margin:8px auto 0;padding:4px 14px;border-radius:99px;font-size:13px;font-weight:700;background:var(--line);transition:background-color .25s,color .25s}
+#aM{display:block;margin:8px auto 0;padding:6px 14px;border-radius:99px;font-size:13px}
 #aF[data-f=fuerza]{background:var(--go);color:#04251b}
 /* durante el entrenamiento */
 .antes{display:block;margin:6px 0;padding:6px 10px;border-radius:10px;background:#3b82f61a;font-size:13px}
@@ -361,7 +363,7 @@ header{border-bottom:1px solid var(--line);margin-bottom:16px}
 <dialog id="aRut" aria-labelledby="aRutT"><div class="dhead"><h3 id="aRutT"></h3><button type="button" id="aRutX">Cerrar</button></div><div id="adminEd"></div></dialog>
 <dialog id="reset" aria-labelledby="resetT"><form id="resetF" class="ed"><h3 id="resetT">Crea tu nueva contraseña</h3><input type="password" id="np" class="f" placeholder="Nueva contraseña (mínimo 8)" aria-label="Nueva contraseña" autocomplete="new-password"><input type="password" id="np2" class="f" placeholder="Repite la contraseña" aria-label="Repite la contraseña" autocomplete="new-password"><p class="err" id="npMsg" role="alert"></p><button class="primary">Guardar contraseña</button></form></dialog>
 <dialog id="fin" aria-labelledby="finT" style="border:0;border-radius:20px;padding:24px;width:min(92vw,380px);background:var(--card);color:var(--ink)"><form method="dialog"><h2 id="finT">¡Sesión guardada! 💪</h2><div id="finC"></div><button class="primary wide">Listo</button></form></dialog>
-<dialog id="anim" style="border:0;border-radius:20px;padding:24px;width:min(92vw,380px);background:var(--card);color:var(--ink)"><form method="dialog"><h3 id="aT"></h3><div id="aS"></div><span id="aF" hidden></span><p id="aP"></p><button class="primary wide">Cerrar</button></form></dialog>
+<dialog id="anim" style="border:0;border-radius:20px;padding:24px;width:min(92vw,380px);background:var(--card);color:var(--ink)"><form method="dialog"><h3 id="aT"></h3><div id="aS"></div><span id="aF" hidden></span><button type="button" id="aM" aria-pressed="true" hidden></button><p id="aP"></p><button class="primary wide">Cerrar</button></form></dialog>
 <dialog id="hello" style="border:0;border-radius:20px;padding:32px 24px;text-align:center;max-width:min(90vw,380px);background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0008"><form method="dialog"><div style="font-size:56px">💪</div><h2 id="helloText"></h2><p>¿Todo listo para entrenar? Tu rutina de hoy te espera.</p><p><i id="frase2"></i></p><button class="primary wide">Empezar</button></form></dialog>
 <dialog id="guide" style="border:0;border-radius:20px;padding:24px;max-width:min(92vw,460px);background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0008"><form method="dialog"><h2>¿Cómo funciona?</h2><ul id="guideList"></ul><button class="primary wide">Entendido</button></form></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -750,10 +752,13 @@ $('q').oninput=lib;
 cabeceras.forEach(c=>$('exG').append(new Option(c,c)));
 $('nuevo').onsubmit=e=>{e.preventDefault();const n=$('exN').value.trim();if(!n){$('exMsg').textContent='Escribe el nombre del ejercicio.';return}const t=$('exG').value+'\n'+n;if(!importar(t)){$('exMsg').textContent='Ese ejercicio ya está en el grupo.';return}try{localStorage.setItem('lista',(localStorage.getItem('lista')||'')+'\n'+t)}catch(e){}$('exN').value='';lib();stats();$('exMsg').textContent=n+' agregado a '+$('exG').value+'.'};
 // animaciones 3D (se cargan solo al abrir una)
-async function animar(n){const caja=$('aS');$('aT').textContent=n;caja.textContent='Cargando animación…';$('aP').textContent='';$('aF').hidden=true;if(!$('anim').open)$('anim').showModal();
- try{const m=await import('./anim3d.js?v=6');if($('aT').textContent!==n||!$('anim').open)return;const txt={fuerza:'Esfuerzo · exhala',vuelta:'Regresa lento · inhala',pausa:'Pausa'};let antes;
-  const d=m.mostrar(caja,n,$('anim'),f=>{if(f===antes)return;antes=f;const x=$('aF');x.hidden=!f;if(f){x.textContent=txt[f];x.dataset.f=f}});
+const verMusculos=()=>{try{return localStorage.getItem('musculos')!=='no'}catch{return true}};
+async function animar(n){const caja=$('aS');$('aT').textContent=n;caja.textContent='Cargando animación…';$('aP').textContent='';$('aF').hidden=true;$('aM').hidden=true;if(!$('anim').open)$('anim').showModal();
+ try{const m=await import('./anim3d.js?v=8');if($('aT').textContent!==n||!$('anim').open)return;const txt={fuerza:'Esfuerzo · exhala',vuelta:'Regresa lento · inhala',pausa:'Pausa'};let antes;
+  const d=m.mostrar(caja,n,$('anim'),f=>{if(f===antes)return;antes=f;const x=$('aF');x.hidden=!f;if(f){x.textContent=txt[f];x.dataset.f=f}},verMusculos());
   if(!d){caja.textContent='';$('aP').textContent='Aún no hay animación para este movimiento. Usa “Buscar video”.';return}
+  const b=$('aM'),pon=si=>{const t=m.resaltar(d,si);b.hidden=!t;b.setAttribute('aria-pressed',si);b.textContent=(si?'🔴 Trabaja: ':'⚪ Ver músculos: ')+t};
+  pon(verMusculos());b.onclick=()=>{const si=b.getAttribute('aria-pressed')!=='true';try{localStorage.setItem('musculos',si?'':'no')}catch{}pon(si)};
   $('aP').textContent=d.c+'. Arrastra para moverte, pellizca para acercar y toca dos veces para volver. La técnica exacta revísala con tu entrenador.'}
  catch(e){fallo('No se pudo mostrar la animación 3D',e);caja.textContent='';$('aP').textContent='No se pudo cargar la animación. Revisa tu conexión o usa “Buscar video”.'}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-anim]');if(b)animar(b.dataset.anim)});
