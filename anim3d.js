@@ -1,12 +1,12 @@
 // Animaciones 3D de Newen ka Kimün: un movimiento por ejercicio, con giro de 360°.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
-import { buscar } from './movimientos.js?v=8';
-import { V, ARRIBA, RAD, mat, M, G, malla, bola, tramo, redonda, equipo } from './gym.js?v=8';
+import { buscar } from './movimientos.js?v=9';
+import { V, ARRIBA, RAD, mat, M, G, malla, bola, tramo, redonda, equipo } from './gym.js?v=9';
 
 // modelo humano con esqueleto; si el equipo no puede cargarlo se usa la figura simple
 let atleta = null;
 let REGLAS = null;
-try { REGLAS = await import('./atleta.js?v=8'); atleta = await REGLAS.cargar() } catch (e) { console.warn('No se pudo cargar el modelo 3D', e) }
+try { REGLAS = await import('./atleta.js?v=9'); atleta = await REGLAS.cargar() } catch (e) { console.warn('No se pudo cargar el modelo 3D', e) }
 let conMusculos = true;
 const L = { torso: .52, brazo: .29, ante: .27, muslo: .44, pierna: .43, hombro: .2, cadera: .1 };
 

@@ -1,4 +1,4 @@
-// Atleta: modelo humano con esqueleto (models/athlete.glb, maniquí "Xbot" de Mixamo tomado de los ejemplos de three.js).
+// Atleta: modelo humano con esqueleto (anim2/modelos/atleta.glb, Quaternius Universal Base Characters, CC0).
 // Cada hueso se coloca sobre las articulaciones que calcula anim3d.js, así manos y pies quedan donde dice el ejercicio.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
@@ -23,8 +23,36 @@ const REGLAS = [
 export const musculosDe = nombre => (REGLAS.find(r => r[0].test(nombre)) || [0, []])[1];
 export const nombreMusculos = l => l.map(k => NOMBRES[k]).join(' y ');
 
+const LADO = { l: 'Left', r: 'Right' };
+const HUESO = { pelvis: 'Hips', spine_01: 'Spine', spine_02: 'Spine1', spine_03: 'Spine2', neck_01: 'Neck', Head: 'Head', clavicle: 'Shoulder', upperarm: 'Arm', lowerarm: 'ForeArm', hand: 'Hand', thigh: 'UpLeg', calf: 'Leg', foot: 'Foot', ball: 'ToeBase' };
+const nom = b => {
+  const n = b.name, lado = /_(l|r)$/.exec(n), base = lado ? n.slice(0, -2) : n;
+  if (HUESO[n]) return HUESO[n];
+  const dedo = /^(thumb|index|middle|ring|pinky)_0([1-3])$/.exec(base);
+  if (lado && dedo) return LADO[lado[1]] + 'Hand' + dedo[1][0].toUpperCase() + dedo[1].slice(1) + dedo[2];
+  return lado && HUESO[base] ? LADO[lado[1]] + HUESO[base] : n;
+};
+
+// zapatilla por secciones: suela plana, capellada redondeada y puntera
+function zapatilla(largo) {
+  const N = 28, M = 28, pos = [], col = [], idx = [], c = new THREE.Color();
+  for (let i = 0; i <= N; i++) {
+    const u = i / N, extremo = Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u - .5) * 2, 5)), .42);
+    const w = (.05 + .011 * liso(.3, .72, u) - .006 * liso(.75, 1, u)) * extremo, h = (.105 - .05 * liso(.3, .72, u) - .012 * liso(.75, 1, u)) * Math.max(.25, extremo);
+    for (let k = 0; k <= M; k++) {
+      const a = k / M * Math.PI * 2, cx = Math.cos(a), cy = Math.sin(a), e = .62;
+      const y = Math.max(0, h / 2 + Math.sign(cy) * Math.pow(Math.abs(cy), cy < 0 ? .3 : e) * h / 2);
+      pos.push(Math.sign(cx) * Math.pow(Math.abs(cx), e) * w, y + .002 * liso(.8, 1, u), u * largo);
+      c.set(y < .02 ? '#e5e7eb' : y < .027 ? '#d9363e' : '#1b2130'); col.push(c.r, c.g, c.b);
+    }
+  }
+  for (let i = 0; i < N; i++) for (let k = 0; k < M; k++) { const a = i * (M + 1) + k, b = a + M + 1; idx.push(a, a + 1, b, a + 1, b + 1, b) }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .62, side: THREE.DoubleSide })); m.castShadow = m.receiveShadow = true; return m;
+}
+
 export async function cargar() {
-  const gltf = await new GLTFLoader().loadAsync(new URL('./models/athlete.glb', import.meta.url).href);
+  const gltf = await new GLTFLoader().loadAsync(new URL('./anim2/modelos/atleta.glb', import.meta.url).href);
   const raiz = gltf.scene; raiz.updateMatrixWorld(true);
   const mallas = []; raiz.traverse(o => o.isSkinnedMesh && mallas.push(o));
   // posición de reposo de cada hueso, en metros
@@ -32,7 +60,7 @@ export async function cargar() {
   raiz.traverse(o => { if (o.isBone) huesos.push(o) });
   mallas.forEach(m => m.skeleton.bones.forEach((b, i) => reposo.set(b, M4().copy(m.skeleton.boneInverses[i]).invert())));
   huesos.forEach(b => { if (!reposo.has(b)) reposo.set(b, b.matrixWorld.clone()) });
-  const nom = b => b.name.replace(/^mixamorig:?/, ''), H = {};
+  const H = {};
   huesos.forEach(b => H[nom(b)] = b);
   const P = n => V().setFromMatrixPosition(reposo.get(H[n]));
   const mitad = (a, b) => P(a).add(P(b)).multiplyScalar(.5);
@@ -40,9 +68,8 @@ export async function cargar() {
   const k = .87 / (P('LeftUpLeg').distanceTo(P('LeftLeg')) + P('LeftLeg').distanceTo(P('LeftFoot')));
 
   /* ----- ropa y músculos pintados sobre la malla ----- */
-  const tela = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .62, metalness: .02 });
-  const info = mallas.map(m => {
-    m.material = tela; m.castShadow = m.receiveShadow = true; m.frustumCulled = false;
+  mallas.forEach(m => { m.castShadow = m.receiveShadow = true; m.frustumCulled = false; if (/Hair/i.test(m.material.name)) { m.material.map = null; m.material.color.set('#3b2418') } });
+  const info = mallas.filter(m => /Hero/i.test(m.material.name)).map(m => {
     const g = m.geometry, pos = g.attributes.position, idx = g.attributes.skinIndex, peso = g.attributes.skinWeight, v = V(), lista = [];
     for (let i = 0; i < pos.count; i++) {
       v.fromBufferAttribute(pos, i).applyMatrix4(m.bindMatrix);
@@ -50,10 +77,37 @@ export async function cargar() {
       for (let c = 0; c < 4; c++) if (peso.getComponent(i, c) > mayor) { mayor = peso.getComponent(i, c); hueso = nom(m.skeleton.bones[idx.getComponent(i, c)]) }
       lista.push([v.x, v.y, v.z, hueso]);
     }
-    g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(pos.count * 3), 3));
-    return { g, lista };
+    g.setAttribute('aRopa', new THREE.BufferAttribute(new Float32Array(pos.count * 4), 4));
+    g.setAttribute('aMus', new THREE.BufferAttribute(new Float32Array(pos.count), 1));
+    const mat = m.material; mat.metalness = 0;
+    mat.onBeforeCompile = s => {
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aRopa; attribute float aMus; varying vec4 vRopa; varying float vMus;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRopa = aRopa; vMus = aMus;');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vRopa; varying float vMus;')
+        .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vRopa.rgb, vRopa.a);\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(.78,.012,.006), vMus * .9);');
+    };
+    mat.customProgramCacheKey = () => 'atleta'; mat.needsUpdate = true;
+    return { m, g, lista };
   });
-  const color = c => new THREE.Color(c), PIEL = color('#c98d68'), POLERA = color('#1f5fd6'), CORTO = color('#1b2434'), MEDIA = color('#e8ecf2'), ZAPATO = color('#eef1f5'), PELO = color('#2e1d12'), ROJO = color('#e8200a'), FRANJA = color('#dfe8ff');
+
+  /* ----- zapatillas: el pie se recoge dentro y la zapatilla sigue al hueso ----- */
+  const zapatos = {};
+  for (const lado of ['Left', 'Right']) {
+    const x0 = P(lado + 'Foot').x, alto = P(lado + 'Foot').y + .02;
+    let z0 = 9, z1 = -9; const pies = [];
+    info.forEach(o => o.lista.forEach(([x, y, z], i) => { if (y < alto && x * x0 > 0) { pies.push([o, i, V(x, y, z)]); z0 = Math.min(z0, z); z1 = Math.max(z1, z) } }));
+    z0 -= .008; z1 += .012;
+    const xc = x0 + (P(lado + 'ToeBase').x - x0) * .7;
+    for (const [o, i, q] of pies) {
+      const f = 1 - liso(alto - .05, alto - .015, q.y);
+      const d = q.clone().lerp(V(xc, .03 + (q.y - .03) * .4, z0 + .045 + (q.z - z0) * .68), f).applyMatrix4(M4().copy(o.m.bindMatrix).invert());
+      o.g.attributes.position.setXYZ(i, d.x, d.y, d.z);
+    }
+    const z = zapatilla(z1 - z0); z.matrixAutoUpdate = z.matrixWorldAutoUpdate = false; z.frustumCulled = false; z.updateMatrixWorld = () => {}; raiz.add(z);
+    zapatos[lado] = { z, reposo: M4().makeTranslation(xc, 0, z0) };
+  }
+  info.forEach(o => { o.g.attributes.position.needsUpdate = true; o.g.computeVertexNormals() });
+  const color = c => new THREE.Color(c), PIEL = null, POLERA = color('#1f5fd6'), CORTO = color('#1b2434'), MEDIA = color('#c9ced8'), PELO = color('#2e1d12'), FRANJA = color('#dfe8ff');
   const fraccion = (p, a, b) => { const A = P(a), d = P(b).sub(A); return p.clone().sub(A).dot(d) / d.lengthSq() };
   const HY = cadera0.y, SY = hombros0.y, cabeza0 = P('Head');
   function regiones(x, y, z, h) {
@@ -68,9 +122,9 @@ export async function cargar() {
   function ropa(x, y, z, r) {
     const b = r.base;
     if (b.startsWith('Hand') || b === 'ForeArm' || b === 'Neck') return PIEL;
-    if (b === 'Head' || b.startsWith('HeadTop') || b.endsWith('Eye')) { const dy = y - cabeza0.y, dz = z - cabeza0.z; return dy > .135 - Math.max(0, -dz) * .9 || (dz < -.01 && dy > .03) ? PELO : PIEL }
+    if (b === 'Head') { const dy = y - cabeza0.y, dz = z - cabeza0.z; return dy - dz * .55 > .135 ? PELO : PIEL }
     if (b === 'Arm') return r.t < .5 ? POLERA : r.t < .56 ? FRANJA : PIEL;
-    if (b === 'Foot' || b.startsWith('Toe')) return ZAPATO;
+    if (b === 'Foot' || b.startsWith('Toe')) return MEDIA;
     if (b === 'Leg') return r.t > .84 ? MEDIA : PIEL;
     if (b === 'UpLeg') return r.t < .6 ? CORTO : PIEL;
     return y < HY + .09 ? CORTO : y < HY + .11 ? FRANJA : POLERA;
@@ -91,10 +145,9 @@ export async function cargar() {
   };
   info.forEach(o => o.r = o.lista.map(([x, y, z, h]) => regiones(x, y, z, h)));
   function pintarMusculos(lista = []) {
-    const c = new THREE.Color();
-    info.forEach(({ g, lista: l, r }) => { const a = g.attributes.color;
-      l.forEach(([x, y, z], i) => { c.copy(ropa(x, y, z, r[i])); let w = 0; lista.forEach(m => w = Math.max(w, ZONA[m](x, y, z, r[i]))); if (w) c.lerp(ROJO, Math.min(1, w * 1.15)); a.setXYZ(i, c.r, c.g, c.b) });
-      a.needsUpdate = true });
+    info.forEach(({ g, lista: l, r }) => { const a = g.attributes.aRopa, mu = g.attributes.aMus;
+      l.forEach(([x, y, z], i) => { const c = ropa(x, y, z, r[i]); if (c) a.setXYZW(i, c.r, c.g, c.b, 1); else a.setXYZW(i, 0, 0, 0, 0); let w = 0; lista.forEach(m => w = Math.max(w, ZONA[m](x, y, z, r[i]))); mu.setX(i, Math.min(1, w * 1.15)) });
+      a.needsUpdate = mu.needsUpdate = true });
   }
 
   /* ----- poses ----- */
@@ -113,7 +166,7 @@ export async function cargar() {
     r.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(a, dir1));
     return perp(r, dir1).normalize().multiplyScalar(.45).addScaledVector(perp(dobla, dir1), peso);
   }
-  const dedos = new Set(huesos.filter(b => /Hand(Thumb|Index|Middle|Ring|Pinky)\d/.test(b.name)));
+  const dedos = new Set(huesos.filter(b => /Hand(Thumb|Index|Middle|Ring|Pinky)\d/.test(nom(b))));
   const giroDedo = new Map();
   dedos.forEach(b => { const hijo = b.children.find(c => c.isBone); if (!hijo) return; const n = +nom(b).slice(-1), pulgar = /Thumb/.test(b.name);
     const d = V().setFromMatrixPosition(reposo.get(hijo)).sub(V().setFromMatrixPosition(reposo.get(b))).normalize(), eje = d.clone().cross(V(0, -1, 0)).normalize();
@@ -162,6 +215,7 @@ export async function cargar() {
       D[N + 'Foot'] = rigido(P(N + 'Foot'), l.tob.clone().add(suela), l.qpie, s3);
       D[N + 'ToeBase'] = D[N + 'Toe_End'] = D[N + 'Foot'];
     });
+    for (const lado of ['Left', 'Right']) { const o = zapatos[lado]; o.z.matrixWorld.multiplyMatrices(D[lado + 'Foot'], o.reposo) }
     // huesos en orden de padre a hijo
     huesos.forEach(b => {
       const n = nom(b);

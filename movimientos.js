@@ -280,4 +280,6 @@ export function buscar(nombre) {
   Object.keys(MOV).filter(n => /Extensión de cuádriceps|Curl femoral (sentado|tumbado)/.test(n)).forEach(n => MOV[n].ang = -1.15);
   // sentadillas: puntas un poco hacia afuera y rodillas siguiendo la punta del pie
   ['Sentadilla trasera con barra (high bar / low bar)', 'Sentadilla frontal con barra o mancuernas', 'Sentadilla al aire o a silla/sofá'].forEach(n => { const d = MOV[n]; [d.A, d.B].forEach(p => { if (p.l) p.l = { ...p.l, pie: [.32, 0, 1], polo: [.32, 0, 1] } }) });
+  // sentadilla con barra: misma profundidad que la versión aprobada (cadera a la altura de la rodilla)
+  Object.assign(MOV['Sentadilla trasera con barra (high bar / low bar)'].B, { hip: [0, .43, -.17], p: 38 });
 }
