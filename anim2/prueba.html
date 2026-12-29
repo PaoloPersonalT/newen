@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prueba: sentadilla nueva</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
+<style>
+ body{margin:0;background:#0f172a;color:#e2e8f0;font:15px system-ui,sans-serif}main{max-width:520px;margin:auto;padding:14px}
+ h1{font-size:19px;margin:4px 0 10px}.fila{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+ button{flex:1;min-width:74px;padding:11px 8px;border:1px solid #334155;border-radius:12px;background:#1e293b;color:inherit;font:inherit}
+ button[aria-pressed="true"]{background:#2563eb;border-color:#2563eb}#caja{aspect-ratio:1;display:grid;place-items:center}
+ p{color:#94a3b8;font-size:13px}b.r{color:#f87171}b.n{color:#fb923c}
+</style></head><body><main>
+<h1 id="titulo">Cargando…</h1>
+<div id="caja">Cargando personaje…</div>
+<p id="fase" aria-live="polite">&nbsp;</p>
+<div class="fila"><button id="pausa">Pausa</button><button data-v="1" aria-pressed="true">1x</button><button data-v="0.5" aria-pressed="false">0,5x</button></div>
+<div class="fila"><button data-c="tres-cuartos" aria-pressed="true">3/4</button><button data-c="lateral" aria-pressed="false">Lateral</button><button data-c="frontal" aria-pressed="false">Frontal</button></div>
+<p><b class="r">Rojo</b>: cuádriceps y glúteos. <b class="n">Naranja</b>: aductores, sóleo y zona lumbar.<br>Arrastra para girar y pellizca para acercar. Técnica por validar con tu entrenador.</p>
+</main>
+<script type="module">
+import { montar } from './motor.js?v=1';
+import { FICHAS } from './fichas.js?v=1';
+const f = FICHAS['sentadilla-barra'], $ = s => document.querySelector(s);
+const nombres = { excentrica: 'Baja en 2 s · inhala', pausa: 'Pausa', concentrica: 'Sube en 1 s · exhala', pausa2: 'Pausa' };
+$('#titulo').textContent = f.nombre;
+try {
+  const a = window.anim = await montar($('#caja'), f);
+  a.alCambiar = n => { if ($('#fase').textContent !== nombres[n]) $('#fase').textContent = nombres[n] };
+  $('#pausa').onclick = e => { const p = !a.est.pausa; a.pausar(p); e.target.textContent = p ? 'Seguir' : 'Pausa' };
+  const grupo = (sel, fn) => document.querySelectorAll(sel).forEach(b => b.onclick = () => { document.querySelectorAll(sel).forEach(x => x.setAttribute('aria-pressed', x === b)); fn(b) });
+  grupo('[data-v]', b => a.velocidad(+b.dataset.v)); grupo('[data-c]', b => a.vista(b.dataset.c));
+} catch (e) { console.error(e); $('#caja').textContent = 'No se pudo cargar la animación en este dispositivo.' }
+</script></body></html>
